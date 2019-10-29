@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- pycsw 2.4.0 -->
+<csw:GetRecordByIdResponse xmlns:csw="http://www.opengis.net/cat/csw/2.0.2" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dct="http://purl.org/dc/terms/" xmlns:gmd="http://www.isotc211.org/2005/gmd" xmlns:gml="http://www.opengis.net/gml" xmlns:ows="http://www.opengis.net/ows" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/cat/csw/2.0.2 http://schemas.opengis.net/csw/2.0.2/CSW-discovery.xsd">
+  <metadata xsi:noNamespaceSchemaLocation="http://www.fgdc.gov/metadata/fgdc-std-001-1998.xsd">
+    <idinfo>
+      <datasetid>8ecea62a-47dc-11e8-9fe9-0242ac120004</datasetid>
+      <citation>
+        <citeinfo>
+          <title>Uganda Subcounty Boundaries, 2017</title>
+          <publinfo>
+            <publish>Dennis Kimera</publish>
+          </publinfo>
+          <origin>Dennis Kimera</origin>
+          <geoform>vector</geoform>
+          <onlink></onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/download/23</onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?layers=geonode%3Auganda_subcounties&amp;service=WMS&amp;format=image%2Fjpeg&amp;request=GetMap&amp;height=550&amp;width=550&amp;bbox=118338.624900001100000%2C9836309.760300001000000%2C726080.281200000100000%2C10468071.000000000000000&amp;srs=EPSG%3A21036</onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?layers=geonode%3Auganda_subcounties&amp;service=WMS&amp;format=application%2Fpdf&amp;request=GetMap&amp;height=550&amp;width=550&amp;bbox=118338.624900001100000%2C9836309.760300001000000%2C726080.281200000100000%2C10468071.000000000000000&amp;srs=EPSG%3A21036</onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?layers=geonode%3Auganda_subcounties&amp;service=WMS&amp;format=image%2Fpng&amp;request=GetMap&amp;height=550&amp;width=550&amp;bbox=118338.624900001100000%2C9836309.760300001000000%2C726080.281200000100000%2C10468071.000000000000000&amp;srs=EPSG%3A21036</onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?outputFormat=SHAPE-ZIP&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;format_options=charset%3AUTF-8&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?outputFormat=gml2&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?outputFormat=text%2Fxml%3B+subtype%3Dgml%2F3.1.1&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?outputFormat=csv&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?outputFormat=excel&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?srsName=EPSG%3A21036&amp;outputFormat=json&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</onlink>
+          <onlink type="Web address (URL)">https://ubos.geo-solutions.it/layers/geonode:uganda_subcounties</onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?service=WMS&amp;request=GetLegendGraphic&amp;format=image/png&amp;WIDTH=20&amp;HEIGHT=20&amp;LAYER=geonode:uganda_subcounties&amp;STYLE=uganda_subcounties&amp;legend_options=fontAntiAliasing:true;fontSize:12;forceLabels:on</onlink>
+          <onlink type="Uganda Subcounty Boundaries">4.22931558289</onlink>
+          <onlink type="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/uploaded/thumbs/layer-8ecea62a-47dc-11e8-9fe9-0242ac120004-thumb.png</onlink>
+          <onlink type="OGC WMS: geonode Service">https://ubos.geo-solutions.it/geoserver/ows</onlink>
+          <onlink type="OGC WFS: geonode Service">https://ubos.geo-solutions.it/geoserver/ows</onlink>
+        </citeinfo>
+      </citation>
+      <keywords>
+        <theme>
+          <themekey>features</themekey>
+          <themekey>uganda_subcounties</themekey>
+        </theme>
+      </keywords>
+      <accconst>formal permission to do something</accconst>
+      <descript>
+        <abstract>Subcounties of Uganda,including Divisions and Town councils produced by Uganda Bureau of Statistics in consultation with Ministry of Local Government</abstract>
+      </descript>
+      <timeperd>
+        <timeinfo>
+          <timeinfo>
+            <begdate>2018-04-25T00:35:00Z</begdate>
+            <enddate>2018-04-25T00:36:00Z</enddate>
+          </timeinfo>
+        </timeinfo>
+      </timeperd>
+      <spdom>
+        <bounding>
+          <westbc>29.5635912252</westbc>
+          <eastbc>35.0375645499</eastbc>
+          <northbc>4.22931558289</northbc>
+          <southbc>-1.48275198127</southbc>
+        </bounding>
+      </spdom>
+      <datacred>Dennis Kimera</datacred>
+      <spdoinfo>
+        <direct>dataset</direct>
+      </spdoinfo>
+    </idinfo>
+    <distinfo>
+      <stdorder>
+        <digform>
+          <digtinfo>
+            <formname>vector</formname>
+          </digtinfo>
+        </digform>
+      </stdorder>
+    </distinfo>
+    <lineage>
+      <srcinfo>
+        <srccite>
+          <citeinfo>
+            <title></title>
+          </citeinfo>
+        </srccite>
+      </srcinfo>
+    </lineage>
+    <metainfo>
+      <metd>2018-04-24T16:28:00Z</metd>
+    </metainfo>
+  </metadata>
+</csw:GetRecordByIdResponse>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- pycsw 2.4.0 -->
+<csw:GetRecordByIdResponse xmlns:csw="http://www.opengis.net/cat/csw/2.0.2" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dct="http://purl.org/dc/terms/" xmlns:gmd="http://www.isotc211.org/2005/gmd" xmlns:gml="http://www.opengis.net/gml" xmlns:ows="http://www.opengis.net/ows" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/cat/csw/2.0.2 http://schemas.opengis.net/csw/2.0.2/CSW-discovery.xsd">
+  <csw:Record>
+    <dc:identifier>8ecea62a-47dc-11e8-9fe9-0242ac120004</dc:identifier>
+    <dc:title>Uganda Subcounty Boundaries, 2017</dc:title>
+    <dc:type>dataset</dc:type>
+    <dc:subject>features</dc:subject>
+    <dc:subject>uganda_subcounties</dc:subject>
+    <dc:subject scheme="http://www.isotc211.org/2005/resources/Codelist/gmxCodelists.xml#MD_TopicCategoryCode">boundaries</dc:subject>
+    <dc:format>vector</dc:format>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/download/23</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?layers=geonode%3Auganda_subcounties&amp;service=WMS&amp;format=image%2Fjpeg&amp;request=GetMap&amp;height=550&amp;width=550&amp;bbox=118338.624900001100000%2C9836309.760300001000000%2C726080.281200000100000%2C10468071.000000000000000&amp;srs=EPSG%3A21036</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?layers=geonode%3Auganda_subcounties&amp;service=WMS&amp;format=application%2Fpdf&amp;request=GetMap&amp;height=550&amp;width=550&amp;bbox=118338.624900001100000%2C9836309.760300001000000%2C726080.281200000100000%2C10468071.000000000000000&amp;srs=EPSG%3A21036</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?layers=geonode%3Auganda_subcounties&amp;service=WMS&amp;format=image%2Fpng&amp;request=GetMap&amp;height=550&amp;width=550&amp;bbox=118338.624900001100000%2C9836309.760300001000000%2C726080.281200000100000%2C10468071.000000000000000&amp;srs=EPSG%3A21036</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?outputFormat=SHAPE-ZIP&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;format_options=charset%3AUTF-8&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?outputFormat=gml2&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?outputFormat=text%2Fxml%3B+subtype%3Dgml%2F3.1.1&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?outputFormat=csv&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?outputFormat=excel&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?srsName=EPSG%3A21036&amp;outputFormat=json&amp;service=WFS&amp;srs=EPSG%3A21036&amp;request=GetFeature&amp;typename=geonode%3Auganda_subcounties&amp;version=1.0.0</dct:references>
+    <dct:references scheme="Web address (URL)">https://ubos.geo-solutions.it/layers/geonode:uganda_subcounties</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/geoserver/ows?service=WMS&amp;request=GetLegendGraphic&amp;format=image/png&amp;WIDTH=20&amp;HEIGHT=20&amp;LAYER=geonode:uganda_subcounties&amp;STYLE=uganda_subcounties&amp;legend_options=fontAntiAliasing:true;fontSize:12;forceLabels:on</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">4.22931558289</dct:references>
+    <dct:references scheme="Uganda Subcounty Boundaries">https://ubos.geo-solutions.it/uploaded/thumbs/layer-8ecea62a-47dc-11e8-9fe9-0242ac120004-thumb.png</dct:references>
+    <dct:references scheme="OGC WMS: geonode Service">https://ubos.geo-solutions.it/geoserver/ows</dct:references>
+    <dct:references scheme="OGC WFS: geonode Service">https://ubos.geo-solutions.it/geoserver/ows</dct:references>
+    <dct:modified>2018-04-24T16:28:00Z</dct:modified>
+    <dct:abstract>Subcounties of Uganda,including Divisions and Town councils produced by Uganda Bureau of Statistics in consultation with Ministry of Local Government</dct:abstract>
+    <dc:date>2018-04-24T16:28:00Z</dc:date>
+    <dc:creator>Dennis Kimera</dc:creator>
+    <dc:publisher>Dennis Kimera</dc:publisher>
+    <dc:contributor>Dennis Kimera</dc:contributor>
+    <dc:language>eng</dc:language>
+    <dc:rights>formal permission to do something</dc:rights>
+    <dct:alternative>geonode:uganda_subcounties</dct:alternative>
+    <dct:spatial scheme="http://www.opengis.net/def/crs">EPSG:21036</dct:spatial>
+    <ows:BoundingBox crs="urn:x-ogc:def:crs:EPSG:6.11:4326" dimensions="2">
+      <ows:LowerCorner>-1.48275198127 29.5635912252</ows:LowerCorner>
+      <ows:UpperCorner>4.22931558289 35.0375645499</ows:UpperCorner>
+    </ows:BoundingBox>
+  </csw:Record>
+</csw:GetRecordByIdResponse>

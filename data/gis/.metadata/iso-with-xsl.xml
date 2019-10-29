@@ -1,0 +1,642 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <title>Page not found at //showmetadata/xsl/23</title>
+  <meta name="robots" content="NONE,NOARCHIVE">
+  <style type="text/css">
+    html * { padding:0; margin:0; }
+    body * { padding:10px 20px; }
+    body * * { padding:0; }
+    body { font:small sans-serif; background:#eee; }
+    body>div { border-bottom:1px solid #ddd; }
+    h1 { font-weight:normal; margin-bottom:.4em; }
+    h1 span { font-size:60%; color:#666; font-weight:normal; }
+    table { border:none; border-collapse: collapse; width:100%; }
+    td, th { vertical-align:top; padding:2px 3px; }
+    th { width:12em; text-align:right; color:#666; padding-right:.5em; }
+    #info { background:#f6f6f6; }
+    #info ol { margin: 0.5em 4em; }
+    #info ol li { font-family: monospace; }
+    #summary { background: #ffc; }
+    #explanation { background:#eee; border-bottom: 0px none; }
+  </style>
+</head>
+<body>
+  <div id="summary">
+    <h1>Page not found <span>(404)</span></h1>
+    <table class="meta">
+      <tr>
+        <th>Request Method:</th>
+        <td>GET</td>
+      </tr>
+      <tr>
+        <th>Request URL:</th>
+        <td>http://ubos.geo-solutions.it//showmetadata/xsl/23</td>
+      </tr>
+      
+    </table>
+  </div>
+  <div id="info">
+    
+      <p>
+      Using the URLconf defined in <code>ubos_geonode.urls</code>,
+      Django tried these URL patterns, in this order:
+      </p>
+      <ol>
+        
+          <li>
+            
+                ^/?$
+                [name='home']
+            
+          </li>
+        
+          <li>
+            
+                ^$
+                [name='home']
+            
+          </li>
+        
+          <li>
+            
+                ^help/$
+                [name='help']
+            
+          </li>
+        
+          <li>
+            
+                ^developer/$
+                [name='developer']
+            
+          </li>
+        
+          <li>
+            
+                ^about/$
+                [name='about']
+            
+          </li>
+        
+          <li>
+            
+                ^privacy_cookies/$
+                [name='privacy-cookies']
+            
+          </li>
+        
+          <li>
+            
+                ^layers/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^maps/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^catalogue/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^data.json$
+                [name='data_json']
+            
+          </li>
+        
+          <li>
+            
+                ^ident.json$
+                [name='ident_json']
+            
+          </li>
+        
+          <li>
+            
+                ^h_keywords_api$
+                [name='h_keywords_api']
+            
+          </li>
+        
+          <li>
+            
+                ^search/$
+                [name='search']
+            
+          </li>
+        
+          <li>
+            
+                ^account/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^invitations/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^people/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^avatar/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^comments/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^ratings/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^activity/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^announcements/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^messages/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^social/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^security/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^account/ajax_login$
+                [name='account_ajax_login']
+            
+          </li>
+        
+          <li>
+            
+                ^account/ajax_lookup$
+                [name='account_ajax_lookup']
+            
+          </li>
+        
+          <li>
+            
+                ^account/moderation_sent/(?P&lt;inactive_user&gt;[^/]*)$
+                [name='moderator_contacted']
+            
+          </li>
+        
+          <li>
+            
+                ^lang\.js$
+                [name='lang']
+            
+          </li>
+        
+          <li>
+            
+                ^jsi18n/$
+                [name='javascript-catalog']
+            
+          </li>
+        
+          <li>
+            
+                ^sitemap\.xml$
+                [name='sitemap']
+            
+          </li>
+        
+          <li>
+            
+                ^robots\.txt$
+                [name='robots']
+            
+          </li>
+        
+          <li>
+            
+                ^autocomplete/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^groups/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^documents/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^services/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^o/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^api/o/v4/tokeninfo
+                [name='tokeninfo']
+            
+          </li>
+        
+          <li>
+            
+                ^api/o/v4/userinfo
+                [name='userinfo']
+            
+          </li>
+        
+          <li>
+            
+                ^api/roles
+                [name='roles']
+            
+          </li>
+        
+          <li>
+            
+                ^api/adminRole
+                [name='adminRole']
+            
+          </li>
+        
+          <li>
+            
+                ^api/users
+                [name='users']
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/$
+                [name='api_api_top_level']
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                
+                
+            
+                ^(?P&lt;api_name&gt;api)/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^base/(?P&lt;res_id&gt;[^/]+)/thumbnail_upload$
+                [name='thumbnail_upload']
+            
+          </li>
+        
+          <li>
+            
+                ^en/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^i18n/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^showmetadata/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^upload/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^capabilities/layer/(?P&lt;layerid&gt;\d+)/$
+                [name='capabilities_layer']
+            
+          </li>
+        
+          <li>
+            
+                ^capabilities/map/(?P&lt;mapid&gt;\d+)/$
+                [name='capabilities_map']
+            
+          </li>
+        
+          <li>
+            
+                ^capabilities/user/(?P&lt;user&gt;[\w.@+-]+)/$
+                [name='capabilities_user']
+            
+          </li>
+        
+          <li>
+            
+                ^capabilities/category/(?P&lt;category&gt;\w+)/$
+                [name='capabilities_category']
+            
+          </li>
+        
+          <li>
+            
+                ^gs/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^notifications/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^proxy/
+                [name='proxy']
+            
+          </li>
+        
+          <li>
+            
+                ^download/(?P&lt;resourceid&gt;[^/]*)$
+                [name='download']
+            
+          </li>
+        
+          <li>
+            
+                ^api/ows_endpoints/
+                [name='ows_endpoints']
+            
+          </li>
+        
+          <li>
+            
+                ^static\/(?P&lt;path&gt;.*)$
+                
+            
+          </li>
+        
+          <li>
+            
+                ^uploaded\/(?P&lt;path&gt;.*)$
+                
+            
+          </li>
+        
+          <li>
+            
+                ^featured/(?P&lt;site&gt;[A-Za-z0-9_\-]+)/$
+                
+            
+          </li>
+        
+          <li>
+            
+                ^featured/(?P&lt;site&gt;[A-Za-z0-9_\-]+)/info$
+                
+            
+          </li>
+        
+          <li>
+            
+                ^monitoring/
+                
+            
+          </li>
+        
+          <li>
+            
+                ^mapstore/
+                
+            
+          </li>
+        
+      </ol>
+      <p>
+        
+        The current path, <code>/showmetadata/xsl/23</code>, didn't match any of these.
+      </p>
+    
+  </div>
+
+  <div id="explanation">
+    <p>
+      You're seeing this error because you have <code>DEBUG = True</code> in
+      your Django settings file. Change that to <code>False</code>, and Django
+      will display a standard 404 page.
+    </p>
+  </div>
+</body>
+</html>
