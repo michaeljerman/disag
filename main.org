@@ -1,0 +1,32 @@
+#+latex_header: \usepackage{fullpage} 
+#+options: toc:nil num:nil 
+#+title: Spatial Disaggregation of Economic Data
+#+date: \today
+#+author: Michael Jerman
+
+* Todo: 
+** Uganda
+*** Merge data
+*** Get EE data
+
+** NZ
+*** Shapefiles
+*** Census data
+*** EE data
+
+* Population
+
+* Income and Poverty
+
+* Inequality
+
+* Pollution Exposure
+
+* Historical Data
+
+* Time Series Estimates
+
+
+
+
+
