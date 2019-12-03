@@ -14,6 +14,11 @@
 *** Census data
 *** EE data
 
+* Data
+** Uganda Census
+** Uganda shapefiles
+https://ubos.geo-solutions.it/layers/geonode:uganda_subcounties/metadata_detail
+
 * Population
 
 * Income and Poverty
