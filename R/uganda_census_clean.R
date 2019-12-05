@@ -4,6 +4,7 @@ library(rgdal)
 library(maptools)
 library(rgeos)
 library(sp)
+library(cartography)
 
 
 ug.pov <- read.csv("data/uganda_census/ug_light_farm.csv") %>%
@@ -48,6 +49,19 @@ ug.sf$County[ug.sf$District == "NAMISINDWA" & ug.sf$County == "BUBULO"] <- "NAMI
 
 counties <- unique(ug.census$County)
 sf.counties <- unique(ug.sf$County)
+
+c1 <- ug.sf %>%
+    filter(County == counties[1]) %>%
+    st_buffer(10) %>%
+    st_union()
+
+c2 <- ug.sf %>%
+    filter(County == counties[2]) %>%
+    st_buffer(10) %>%
+    st_union()
+
+c12 <- c(c1, c2)
+
 
 
 
