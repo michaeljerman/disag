@@ -6,8 +6,8 @@
 
 * Todo: 
 ** Uganda
-*** Merge data
-*** Get EE data
+- Merge census data
+- Start estimation
 
 ** NZ
 *** Shapefiles
@@ -15,9 +15,19 @@
 *** EE data
 
 * Data
-** Uganda Census
-** Uganda shapefiles
+** Uganda
+*** Sources
+- Uganda Census
+- Uganda shapefiles
 https://ubos.geo-solutions.it/layers/geonode:uganda_subcounties/metadata_detail
+
+*** Scripts
+- extract_data.R merges ee data with shapefiles
+  - Creates raster_values.csv
+- uganda_subcounties_clean.R merges census data to shapefiles
+  - Creates uganda_merged.shp
+- disag.R
+  - main algorithm script
 
 * Population
 
@@ -35,3 +45,7 @@ https://ubos.geo-solutions.it/layers/geonode:uganda_subcounties/metadata_detail
 
 
 
+* empirical methods for low data quality environments
+1. Make your own data
+2. Thoroughly consider the DGP
+3. Know when to quit
