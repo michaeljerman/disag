@@ -1,0 +1,236 @@
+library(tidyverse)
+library(ranger)
+library(sf)
+library(raster)
+library(sp)
+library(rgdal)
+library(geosphere)
+library(nngeo)
+library(leaflet)
+library(RColorBrewer)
+library(ggthemes)
+library(RStoolbox)
+library(patchwork)
+library(rasterVis)
+
+df <- read.table(text ="la lon
+0.51 32.39
+0.10 32.29
+0.10 32.92
+0.51 32.92",header= T)
+
+polygon <- df %>%
+    st_as_sf(coords = c("lon", "la"), crs = 4326) %>%
+    summarise(geometry = st_combine(geometry)) %>%
+    st_cast("POLYGON")
+
+
+pal1 <-  rev(brewer.pal(9, "YlOrRd"))
+
+kam_stack <- stack("data/kampala.tif")
+
+ug_stack <- stack("data/big/uganda_circle_meanvar_500m.tif")
+
+ug <- st_read("data/gis/merged/uganda_merged.shp") %>%
+    st_transform(crs(kam_stack)) %>%
+    mutate(id = as.numeric(as.factor(paste0(County, Subcounty))),
+           logpop = log(Population))
+
+plotRGB(kam_stack, r=4, g=3, b=2, scale=75)
+plot(ug["logpop"], add=T, pal=pal1)
+
+p.rast <- ggRGB(kam_stack, r = 4, g = 3, b = 2, scale=75) +
+    geom_sf(data=ug, alpha=0, color="grey", size=.1) +
+    coord_sf(ylim = c(0.10,0.51), xlim=c(32.39, 32.92)) +
+    ggtitle("Raw Satellite Data") +
+    theme_map() 
+      
+p.chl <- ggplot() +
+    geom_sf(data=ug,
+          color="#586e75",
+          size=.3,
+          aes(fill=logpop),
+          show.legend=T) +
+    scale_fill_gradientn(colors=rev(pal1),
+                         na.value="white",
+                         limits=c(7.5,12.9),
+                         values=c(0,1),
+                         name="Log \nPopulation") +
+    coord_sf(ylim = c(0.10,0.51), xlim=c(32.39, 32.92)) +
+    theme_map() +
+    theme(legend.direction="vertical",
+          legend.position=c(1,.25),
+          plot.margin=unit(c(0,1.6,0,0),"cm")) +
+    ggtitle("Census Population Data")  
+
+(p.rast + p.chl)
+
+kam_list <- st_intersects(ug, polygon)
+
+kam_id_index <- sapply(kam_list, function(x) {
+    ifelse(length(x) > 0, 1, 0)})
+
+ug.kam <- ug[which(kam_id_index==1),]
+    
+plot(st_geometry(ug.kam))
+
+id_kam <- unique(ug.kam$id)
+
+df_totals <- ug %>%
+    as.data.frame() %>%
+    group_by(id) %>%
+    summarize(Population = Population[1]) %>%
+    arrange(id) %>%
+    filter(!is.na(Population))
+
+
+df <- read_csv("data/big/raster_values.csv") %>%
+    filter(id %in% df_totals$id) %>%
+    left_join(df_totals)
+
+rescale <- function(x, M){
+    M*x/sum(x)
+}
+
+nn_list <- st_intersects(ug, ug)
+
+mse_list <- list()
+for (k in 1:25){
+    mse_list[[k]] <- list()
+}
+
+stack_est <- ug_stack[[1:(25+1)]]
+
+for (s in id_kam){
+    print(paste0("Subdistrict ", which(id_kam==s), " of ",
+                 length(id_kam)))
+    
+    index <- which(ug$id == s)[1]
+
+    nn_id <- ug$id[nn_list[[index]]]
+
+    df_id  <- df %>%
+        filter(id %in% nn_id)
+
+    df_y <- df_id %>%
+        dplyr::select(id, Population, raster_id) %>%
+        add_column(y0 = runif(dim(df_id)[1]),
+                   pred=0) %>%
+        group_by(id) %>%
+        mutate(y0 = rescale(y0, Population))
+
+    mat_x <- df_id %>%
+        dplyr::select(-id, -raster_id, -Population) %>%
+        as.matrix()
+        
+    mat_y <- df_y$y0
+
+    stack_est[[1]][df_y$raster_id] <- mat_y
+
+    for (i in 1:25){
+        
+        rf <- ranger::ranger(x=mat_x, y=mat_y,
+                             num.trees=250, num.threads=3, 
+                             min.node.size=5, write.forest=T)
+
+        df_y <- df_y %>%
+            ungroup() %>%
+            mutate(pred = ranger::predictions(rf)) %>%
+            group_by(id) %>%
+            mutate(y0 = rescale(pred, Population))
+
+        mat_y <- df_y$y0 %>%
+            as.vector()
+
+        stack_est[[i+1]][df_y$raster_id] <- mat_y
+
+        df_y_train <- df_y %>%
+            ungroup() %>%
+            filter(id != s) 
+
+        mat_y_train <- df_y_train$y0 %>%
+            as.vector()
+
+        mat_x_train <- df_id %>%
+            filter(id != s) %>%            
+            dplyr::select(-id, -raster_id, -Population) %>%
+            as.matrix()
+        
+        rf <- ranger::ranger(x=mat_x_train, y=mat_y_train,
+                             num.trees=250, num.threads=3, 
+                             min.node.size=5, write.forest=T)
+
+        mat_x_oos <- df_id %>%
+            filter(id == s) %>%            
+            dplyr::select(-id, -raster_id, -Population) %>%
+            as.matrix()
+
+
+        pred_oos <- log(sum(predict(rf, mat_x_oos)$predictions))
+
+        pop_oos <- log(df_y$Population[df_y$id == s][1])
+
+        mse_list[[i]][[which(id_kam==s)]] <- (pred_oos-pop_oos)^2
+    }
+}
+
+
+stack_est_gg  <- crop(stack_est, st_buffer(polygon, .5))
+
+df.oos <- data.frame(iteration=rep(seq(1:25), each=length(id_kam)+1),
+                     error=rep(0,(length(id_kam)+1)*25),
+                     mean=rep(c(rep("Squared log error",
+                                    length(id_kam)),
+                                "Mean squared log error"), 25))
+
+for (k in 1:25){
+    df.oos$error[df.oos$iteration==k] <- c(unlist(mse_list[[k]]), mean(unlist(mse_list[[k]])))
+}
+
+
+plot_fun <- function(iter){
+   
+    min <- ifelse(log(raster(stack_est_gg, iter+1)@data@min)==-Inf,
+                  3, log(raster(stack_est_gg, iter+1)@data@min))
+    max <- log(raster(stack_est_gg, iter+1)@data@max)              
+    p.est <- ggR(log(raster(stack_est_gg, iter+1)), geom_raster=T) +
+        geom_raster(interpolate=T) + 
+        scale_fill_gradientn(colors=rev(pal1),
+                             na.value="white",
+                             limits=c(min,max),
+                             values=c(0,1),
+                             name="Log \nPopulation") +
+        geom_sf(data=ug, alpha=0, color="#586e75", size=.2) +    
+        theme_map() +
+        theme(legend.direction="vertical",
+              legend.position=c(1,.25),
+              plot.margin=unit(c(0,1.6,0,0),"cm")) +
+        ggtitle(paste0("Population Estimate (k=",iter,")")) +
+        coord_sf(ylim = c(0.10,0.51), xlim=c(32.39, 32.92)) 
+
+    p.oos <- ggplot(df.oos[df.oos$iteration <= iter,]) +
+        geom_point(aes(x=iteration, y=error, color=mean, shape=mean,
+                       size=mean, alpha=mean)) +
+        scale_x_continuous(limit=c(0, 25+1), expand=c(0, 0)) +
+        scale_y_continuous(limit=c(0, 1.8), expand=c(0, 0)) +
+        scale_shape_manual(values=rev(c("circle", "square")))+
+        scale_size_manual(values=rev(c(1, 3))) +
+        scale_alpha_manual(values=rev(c(.3, 1))) +
+        scale_color_manual(values=rev(c("black", "red"))) +        
+        geom_hline(yintercept=0) + geom_vline(xintercept=0) +
+        ggtitle(paste0("Out of Sample MSE (k=", iter,")")) +
+        xlab("Iteration k") + ylab("Squared log error") +
+        theme_map() +
+        theme(axis.title.x = element_text(),
+              axis.text.x  = element_text(),
+              axis.title.y = element_text(),
+              axis.text.y  = element_text(),
+              plot.margin=unit(c(0,.1,0,.1),"cm"),
+              legend.position=c(.55,.65),
+              legend.title=element_blank())
+
+    return((p.rast + p.chl) / (p.oos + p.est))
+}
+
+plot_fun(0)
+

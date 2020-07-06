@@ -1,0 +1,37 @@
+library(tidyverse)
+library(ranger)
+library(sf)
+library(raster)
+library(sp)
+library(rgdal)
+library(geosphere)
+library(nngeo)
+library(ggmap)
+
+s <- stack("data/big/uganda_circle_meanvar_500m.tif")
+
+df <- read.table(text ="la lon
+0.516457 32.298819
+0.102306 32.298819
+0.102306 32.921756
+0.516457 32.921756",header= T)
+
+polygon <- df %>%
+    st_as_sf(coords = c("lon", "la"), crs = 4326) %>%
+    summarise(geometry = st_combine(geometry)) %>%
+    st_cast("POLYGON")
+
+
+plotRGB(s, r=6, g=4, b=2, zlim=c(20,45), scale=80, ext=extent(polygon))
+
+
+map <- get_googlemap("Kampala, Uganda", zoom = 8, maptype = "terrain")
+
+ggmap(map) + 
+  theme_void() + 
+  ggtitle("terrain") + 
+  theme(
+    plot.title = element_text(colour = "orange"), 
+    panel.border = element_rect(colour = "grey", fill=NA, size=2)
+  )
+

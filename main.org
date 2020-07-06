@@ -6,8 +6,7 @@
 
 * Todo: 
 ** Uganda
-- Merge census data
-- Start estimation
+- OOS error plots (binned)
 
 ** NZ
 *** Shapefiles
@@ -43,7 +42,11 @@ https://ubos.geo-solutions.it/layers/geonode:uganda_subcounties/metadata_detail
 
 
 
-
+* Figure
+1. oos error
+2. pop chloropleth
+3. true color
+4. estimates
 
 * empirical methods for low data quality environments
 1. Make your own data
