@@ -12,6 +12,7 @@ library(ggthemes)
 library(RStoolbox)
 library(patchwork)
 library(rasterVis)
+library(gganimate)
 
 df <- read.table(text ="la lon
 0.51 32.39
@@ -39,8 +40,8 @@ ug <- st_read("data/gis/merged/uganda_merged.shp") %>%
 plotRGB(kam_stack, r=4, g=3, b=2, scale=75)
 plot(ug["logpop"], add=T, pal=pal1)
 
-p.rast <- ggRGB(kam_stack, r = 4, g = 3, b = 2, scale=75) +
-    geom_sf(data=ug, alpha=0, color="grey", size=.1) +
+p.rast <- ggRGB(kam_stack, r = 4, g = 3, b = 2, scale=40, limits=c(0,40)) +
+    geom_sf(data=ug, alpha=0, color="black", size=.15) +
     coord_sf(ylim = c(0.10,0.51), xlim=c(32.39, 32.92)) +
     ggtitle("Raw Satellite Data") +
     theme_map() 
@@ -130,7 +131,7 @@ for (s in id_kam){
     for (i in 1:25){
         
         rf <- ranger::ranger(x=mat_x, y=mat_y,
-                             num.trees=250, num.threads=3, 
+                             num.trees=200, num.threads=3, 
                              min.node.size=5, write.forest=T)
 
         df_y <- df_y %>%
@@ -157,7 +158,7 @@ for (s in id_kam){
             as.matrix()
         
         rf <- ranger::ranger(x=mat_x_train, y=mat_y_train,
-                             num.trees=250, num.threads=3, 
+                             num.trees=200<, num.threads=3, 
                              min.node.size=5, write.forest=T)
 
         mat_x_oos <- df_id %>%
@@ -190,9 +191,11 @@ for (k in 1:25){
 
 plot_fun <- function(iter){
    
-    min <- ifelse(log(raster(stack_est_gg, iter+1)@data@min)==-Inf,
-                  3, log(raster(stack_est_gg, iter+1)@data@min))
-    max <- log(raster(stack_est_gg, iter+1)@data@max)              
+    ## min <- ifelse(log(raster(stack_est_gg, iter+1)@data@min)==-Inf,
+    ##               3, log(raster(stack_est_gg, iter+1)@data@min))
+    ## max <- log(raster(stack_est_gg, iter+1)@data@max)
+    min <- 2.5
+    max <- 9
     p.est <- ggR(log(raster(stack_est_gg, iter+1)), geom_raster=T) +
         geom_raster(interpolate=T) + 
         scale_fill_gradientn(colors=rev(pal1),
@@ -205,7 +208,7 @@ plot_fun <- function(iter){
         theme(legend.direction="vertical",
               legend.position=c(1,.25),
               plot.margin=unit(c(0,1.6,0,0),"cm")) +
-        ggtitle(paste0("Population Estimate (k=",iter,")")) +
+        ggtitle(paste0("Disaggregated Population (k=",iter,")")) +
         coord_sf(ylim = c(0.10,0.51), xlim=c(32.39, 32.92)) 
 
     p.oos <- ggplot(df.oos[df.oos$iteration <= iter,]) +
@@ -233,4 +236,10 @@ plot_fun <- function(iter){
 }
 
 plot_fun(0)
+
+for (i in 0:25){
+    ggsave(filename=paste0("figures/est",i,".png"), plot=plot_fun(i))
+}
+
+## convert -resize 50% -delay 75 -loop 150 est0.png est1.png est2.png est3.png est4.png est5.png est6.png est7.png est8.png est9.png est10.png est11.png est12.png est13.png est14.png est15.png est16.png est17.png est18.png est19.png est20.png est21.png est22.png est23.png est24.png est25.png est.gif
 
