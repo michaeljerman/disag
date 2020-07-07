@@ -118,6 +118,7 @@ for (s in id_vec){
     }
 }
 
-## Write raster
-## Write mse_vec
-## Move to gcloud
+writeRaster(pop_rast, filename="data/pop_rast.tif",
+            format="GTiff")
+
+save(mse_list, file="data/pop_oos_err.RData")
