@@ -45,7 +45,7 @@ pop_rast[1:length(pop_rast)] <- NA
 
 mse_list <- list()
 
-for (s in id_vec){
+for (s in id_vec[722:length(id_vec)]){
     print(paste0("Subdistrict ", which(id_vec==s), " of ",
                  length(id_vec)))
     
@@ -85,6 +85,7 @@ for (s in id_vec){
             as.vector()
 
         if (i == 25){
+
             pop_rast[df_y$raster_id] <- mat_y
 
             df_y_train <- df_y %>%
@@ -98,25 +99,29 @@ for (s in id_vec){
                 filter(id != s) %>%            
                 dplyr::select(-id, -raster_id, -Population) %>%
                 as.matrix()
-            
-            rf <- ranger::ranger(x=mat_x_train, y=mat_y_train,
-                                 num.trees=200, num.threads=4, 
-                                 min.node.size=5, write.forest=T)
 
             mat_x_oos <- df_id %>%
                 filter(id == s) %>%            
                 dplyr::select(-id, -raster_id, -Population) %>%
                 as.matrix()
 
+            if (dim(mat_x_oos)[1] > 0 & dim(mat_x_train)[1] > 0){
 
-            pred_oos <- log(sum(predict(rf, mat_x_oos)$predictions))
+                rf <- ranger::ranger(x=mat_x_train, y=mat_y_train,
+                                     num.trees=200, num.threads=4, 
+                                     min.node.size=5, write.forest=T)
+            
+                pred_oos <- log(sum(predict(rf, mat_x_oos)$predictions))
 
-            pop_oos <- log(df_y$Population[df_y$id == s][1])
+                pop_oos <- log(df_y$Population[df_y$id == s][1])
 
-            mse_list[[which(id_vec==s)]] <- c(pred_oos,pop_oos)
+                mse_list[[which(id_vec==s)]] <- c(pred_oos,pop_oos)
+            }
         }
     }
 }
+
+## Begin 7:15
 
 writeRaster(pop_rast, filename="data/pop_rast.tif",
             format="GTiff")

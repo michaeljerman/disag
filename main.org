@@ -32,25 +32,24 @@ https://ubos.geo-solutions.it/layers/geonode:uganda_subcounties/metadata_detail
 - disag_all.R
   - National disaggregation
 
-* Population
+* Kampala example
 
-* Income and Poverty
-
-* Inequality
+* Poverty and Inequality
+- Theil
+  - Within/between subdistrict
+- Kuznets
 
 * Pollution Exposure
-
-* Historical Data
-
-* Time Series Estimates
+https://sedac.ciesin.columbia.edu/data/set/sdei-global-annual-gwr-pm2-5-modis-misr-seawifs-aod/data-download
 
 
 
-* Figure
-1. oos error
-2. pop chloropleth
-3. true color
-4. estimates
+* Figures
+- Kampala example
+  - 4 figure diagram for population
+  - Estimates for 4 variables
+- oos error plots (binned) for each variable
+- Error correlations for variables
 
 * empirical methods for low data quality environments
 1. Make your own data
