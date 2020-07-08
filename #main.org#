@@ -1,0 +1,57 @@
+#+latex_header: \usepackage{fullpage} 
+#+options: toc:nil num:nil 
+#+title: Spatial Disaggregation of Economic Data
+#+date: \today
+#+author: Michael Jerman
+
+* Todo: 
+** Uganda
+- OOS error plots (binned)
+
+** NZ
+*** Shapefiles
+*** Census data
+*** EE data
+
+* Data
+** Uganda
+*** Sources
+- Uganda Census
+- Uganda shapefiles
+https://ubos.geo-solutions.it/layers/geonode:uganda_subcounties/metadata_detail
+
+*** Scripts
+- extract_data.R merges ee data with shapefiles
+  - Creates raster_values.csv
+- uganda_subcounties_clean.R merges census data to shapefiles
+  - Creates uganda_merged.shp
+- disag.R
+  - main algorithm script, sandbox
+- kampala.R
+  - Standalone disag script,for kampala estimations
+- disag_all.R
+  - National disaggregation
+
+* Kampala example
+
+* Poverty and Inequality
+- Theil
+  - Within/between subdistrict
+- Kuznets
+
+* Pollution Exposure
+https://sedac.ciesin.columbia.edu/data/set/sdei-global-annual-gwr-pm2-5-modis-misr-seawifs-aod/data-download
+
+
+
+* Figures
+- Kampala example
+  + 4 figure diagram for population
+  + Estimates for 4 variables
+- oos error plots (binned) for each variable
+- Error correlations for variables
+
+* empirical methods for low data quality environments
+1. Make your own data
+2. Thoroughly consider the DGP
+3. Know when to quit

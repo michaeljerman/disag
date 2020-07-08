@@ -80,7 +80,10 @@ id_kam <- unique(ug.kam$id)
 df_totals <- ug %>%
     as.data.frame() %>%
     group_by(id) %>%
-    summarize(Population = Population[1]) %>%
+    summarize(Population = Population[1],
+              twomeals = twomeals[1],
+              tabooda = tabooda[1],
+              subsfarm = subsfarm[1]) %>%
     arrange(id) %>%
     filter(!is.na(Population))
 
@@ -131,7 +134,7 @@ for (s in id_kam){
     for (i in 1:25){
         
         rf <- ranger::ranger(x=mat_x, y=mat_y,
-                             num.trees=200, num.threads=3, 
+                             num.trees=200, num.threads=4, 
                              min.node.size=5, write.forest=T)
 
         df_y <- df_y %>%
@@ -158,7 +161,7 @@ for (s in id_kam){
             as.matrix()
         
         rf <- ranger::ranger(x=mat_x_train, y=mat_y_train,
-                             num.trees=200<, num.threads=3, 
+                             num.trees=200, num.threads=4, 
                              min.node.size=5, write.forest=T)
 
         mat_x_oos <- df_id %>%
@@ -221,7 +224,7 @@ plot_fun <- function(iter){
         scale_alpha_manual(values=rev(c(.3, 1))) +
         scale_color_manual(values=rev(c("black", "red"))) +        
         geom_hline(yintercept=0) + geom_vline(xintercept=0) +
-        ggtitle(paste0("Out of Sample MSE (k=", iter,")")) +
+        ggtitle(paste0("Out of Sample MSE")) +
         xlab("Iteration k") + ylab("Squared log error") +
         theme_map() +
         theme(axis.title.x = element_text(),
@@ -243,3 +246,230 @@ for (i in 0:25){
 
 ## convert -resize 50% -delay 75 -loop 150 est0.png est1.png est2.png est3.png est4.png est5.png est6.png est7.png est8.png est9.png est10.png est11.png est12.png est13.png est14.png est15.png est16.png est17.png est18.png est19.png est20.png est21.png est22.png est23.png est24.png est25.png est.gif
 
+
+###########
+## Tabooda
+###########
+
+tabooda_est <- raster(ug_stack, 1)
+
+for (s in id_kam){
+    print(paste0("Subdistrict ", which(id_kam==s), " of ",
+                 length(id_kam)))
+    
+    index <- which(ug$id == s)[1]
+
+    nn_id <- ug$id[nn_list[[index]]]
+
+    df_id  <- df %>%
+        filter(id %in% nn_id)
+
+    df_y <- df_id %>%
+        dplyr::select(id, tabooda, raster_id) %>%
+        add_column(y0 = runif(dim(df_id)[1]),
+                   pred=0) %>%
+        group_by(id) %>%
+        mutate(y0 = rescale(y0, tabooda))
+
+    mat_x <- df_id %>%
+        dplyr::select(-id, -raster_id, -tabooda, -twomeals,
+                      -Population, -subsfarm) %>%
+        as.matrix()
+        
+    mat_y <- df_y$y0
+
+    for (i in 1:25){
+        rf <- ranger::ranger(x=mat_x, y=mat_y,
+                             num.trees=200, num.threads=4, 
+                             min.node.size=5, write.forest=T)
+
+        df_y <- df_y %>%
+            ungroup() %>%
+            mutate(pred = ranger::predictions(rf)) %>%
+            group_by(id) %>%
+            mutate(y0 = rescale(pred, tabooda))
+
+        mat_y <- df_y$y0 %>%
+            as.vector()
+
+        if (i == 25){
+            tabooda_est[df_y$raster_id] <- mat_y
+        }
+    }
+}
+
+
+###########
+## Twomeals
+###########
+
+twomeals_est <- raster(ug_stack, 1)
+
+for (s in id_kam){
+    print(paste0("Subdistrict ", which(id_kam==s), " of ",
+                 length(id_kam)))
+    
+    index <- which(ug$id == s)[1]
+
+    nn_id <- ug$id[nn_list[[index]]]
+
+    df_id  <- df %>%
+        filter(id %in% nn_id)
+
+    df_y <- df_id %>%
+        dplyr::select(id, twomeals, raster_id) %>%
+        add_column(y0 = runif(dim(df_id)[1]),
+                   pred=0) %>%
+        group_by(id) %>%
+        mutate(y0 = rescale(y0, twomeals))
+
+    mat_x <- df_id %>%
+        dplyr::select(-id, -raster_id, -tabooda, -twomeals,
+                      -Population, -subsfarm) %>%
+        as.matrix()
+        
+    mat_y <- df_y$y0
+
+    for (i in 1:25){
+        rf <- ranger::ranger(x=mat_x, y=mat_y,
+                             num.trees=200, num.threads=4, 
+                             min.node.size=5, write.forest=T)
+
+        df_y <- df_y %>%
+            ungroup() %>%
+            mutate(pred = ranger::predictions(rf)) %>%
+            group_by(id) %>%
+            mutate(y0 = rescale(pred, twomeals))
+
+        mat_y <- df_y$y0 %>%
+            as.vector()
+
+        if (i == 25){
+            twomeals_est[df_y$raster_id] <- mat_y
+        }
+    }
+}
+
+
+###########
+## Subsfarm
+###########
+
+subsfarm_est <- raster(ug_stack, 1)
+
+for (s in id_kam){
+    print(paste0("Subdistrict ", which(id_kam==s), " of ",
+                 length(id_kam)))
+    
+    index <- which(ug$id == s)[1]
+
+    nn_id <- ug$id[nn_list[[index]]]
+
+    df_id  <- df %>%
+        filter(id %in% nn_id)
+
+    df_y <- df_id %>%
+        dplyr::select(id, subsfarm, raster_id) %>%
+        add_column(y0 = runif(dim(df_id)[1]),
+                   pred=0) %>%
+        group_by(id) %>%
+        mutate(y0 = rescale(y0, subsfarm))
+
+    mat_x <- df_id %>%
+        dplyr::select(-id, -raster_id, -subsfarm, -twomeals,
+                      -Population, -subsfarm) %>%
+        as.matrix()
+        
+    mat_y <- df_y$y0
+
+    for (i in 1:25){
+        rf <- ranger::ranger(x=mat_x, y=mat_y,
+                             num.trees=200, num.threads=4, 
+                             min.node.size=5, write.forest=T)
+
+        df_y <- df_y %>%
+            ungroup() %>%
+            mutate(pred = ranger::predictions(rf)) %>%
+            group_by(id) %>%
+            mutate(y0 = rescale(pred, subsfarm))
+
+        mat_y <- df_y$y0 %>%
+            as.vector()
+
+        if (i == 25){
+            subsfarm_est[df_y$raster_id] <- mat_y
+        }
+    }
+}
+
+
+
+p.pop <- ggR(log(raster(stack_est_gg, 26)), geom_raster=T) +
+        geom_raster(interpolate=T) + 
+        scale_fill_gradientn(colors=rev(pal1),
+                             na.value="white",
+                             limits=c(2.5,9),
+                             values=c(0,1),
+                             name="Log \nCount") +
+        geom_sf(data=ug, alpha=0, color="#586e75", size=.2) +    
+        theme_map() +
+        theme(legend.direction="vertical",
+              legend.position=c(1,.25),
+              plot.margin=unit(c(0,1.6,0,0),"cm")) +
+        ggtitle(paste0("Population")) +
+        coord_sf(ylim = c(0.10,0.51), xlim=c(32.39, 32.92)) 
+
+tabooda_est_gg  <- crop(tabooda_est, st_buffer(polygon, .5))
+
+p.tabooda <- ggR(log(tabooda_est_gg), geom_raster=T) +
+        geom_raster(interpolate=T) + 
+        scale_fill_gradientn(colors=rev(pal1),
+                             na.value="white",
+                             limits=c(1.5,5.4),
+                             values=c(0,1),
+                             name="Log \nCount") +
+        geom_sf(data=ug, alpha=0, color="#586e75", size=.2) +    
+        theme_map() +
+        theme(legend.direction="vertical",
+              legend.position=c(1,.25),
+              plot.margin=unit(c(0,1.6,0,0),"cm")) +
+        ggtitle(paste0("Tabooda Usage")) +
+        coord_sf(ylim = c(0.10,0.51), xlim=c(32.39, 32.92)) 
+
+twomeals_est_gg  <- crop(twomeals_est, st_buffer(polygon, .5))
+
+p.twomeals <- ggR(log(twomeals_est_gg), geom_raster=T) +
+        geom_raster(interpolate=T) + 
+        scale_fill_gradientn(colors=rev(pal1),
+                             na.value="white",
+                             limits=c(1.5,5.4),
+                             values=c(0,1),
+                             name="Log \nCount") +
+        geom_sf(data=ug, alpha=0, color="#586e75", size=.2) +    
+        theme_map() +
+        theme(legend.direction="vertical",
+              legend.position=c(1,.25),
+              plot.margin=unit(c(0,1.6,0,0),"cm")) +
+        ggtitle(paste0("Fewer than Two Meals per Day")) +
+        coord_sf(ylim = c(0.10,0.51), xlim=c(32.39, 32.92)) 
+
+subsfarm_est_gg  <- crop(subsfarm_est, st_buffer(polygon, .5))
+
+p.subsfarm <- ggR(log(subsfarm_est_gg), geom_raster=T) +
+        geom_raster(interpolate=T) + 
+        scale_fill_gradientn(colors=rev(pal1),
+                             na.value="white",
+                             limits=c(1.5,5.4),
+                             values=c(0,1),
+                             name="Log \nCount") +
+        geom_sf(data=ug, alpha=0, color="#586e75", size=.2) +    
+        theme_map() +
+        theme(legend.direction="vertical",
+              legend.position=c(1,.25),
+              plot.margin=unit(c(0,1.6,0,0),"cm")) +
+        ggtitle(paste0("Substistance Farming")) +
+        coord_sf(ylim = c(0.10,0.51), xlim=c(32.39, 32.92)) 
+
+p.ests <- (p.pop + p.tabooda) / (p.twomeals + p.subsfarm)
+
+ggsave(filename="figures/kampala_ests.png", plot=p.ests)
