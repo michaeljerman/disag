@@ -1,0 +1,13 @@
+library(tidyverse)
+library(raster)
+library(RColorBrewer)
+library(ggthemes)
+library(RStoolbox)
+library(patchwork)
+library(rasterVis)
+
+load("data/Population_oos_err.RData")
+
+df_err <- data.frame(pop_pred = unlist(lapply(mse_list, function(x) x[1])),
+                      pop = unlist(lapply(mse_list, function(x) x[2]))) %>%
+    mutate(pop_err = pop_pred - pop)

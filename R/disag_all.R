@@ -18,16 +18,16 @@ ug_stack <- stack("data/big/uganda_circle_meanvar_500m.tif")
 ug <- st_read("data/gis/merged/uganda_merged.shp") %>%
     st_transform(crs(ug_stack)) %>%
     mutate(id = as.numeric(as.factor(paste0(County, Subcounty))),
-           logpop = log(subsfarm))
+           logpop = log(Population))
 
 id_vec <- unique(ug$id)
 
 df_totals <- ug %>%
     as.data.frame() %>%
     group_by(id) %>%
-    summarize(subsfarm = subsfarm[1]) %>%
+    summarize(Population = Population[1]) %>%
     arrange(id) %>%
-    filter(!is.na(subsfarm))
+    filter(!is.na(Population))
 
 
 df <- read_csv("data/big/raster_values.csv") %>%
@@ -57,14 +57,14 @@ for (s in id_vec){
         filter(id %in% nn_id)
 
     df_y <- df_id %>%
-        dplyr::select(id, subsfarm, raster_id) %>%
+        dplyr::select(id, Population, raster_id) %>%
         add_column(y0 = runif(dim(df_id)[1]),
                    pred=0) %>%
         group_by(id) %>%
-        mutate(y0 = rescale(y0, subsfarm))
+        mutate(y0 = rescale(y0, Population))
 
     mat_x <- df_id %>%
-        dplyr::select(-id, -raster_id, -subsfarm) %>%
+        dplyr::select(-id, -raster_id, -Population) %>%
         as.matrix()
         
     mat_y <- df_y$y0
@@ -79,7 +79,7 @@ for (s in id_vec){
             ungroup() %>%
             mutate(pred = ranger::predictions(rf)) %>%
             group_by(id) %>%
-            mutate(y0 = rescale(pred, subsfarm))
+            mutate(y0 = rescale(pred, Population))
 
         mat_y <- df_y$y0 %>%
             as.vector()
@@ -97,12 +97,12 @@ for (s in id_vec){
 
             mat_x_train <- df_id %>%
                 filter(id != s) %>%            
-                dplyr::select(-id, -raster_id, -subsfarm) %>%
+                dplyr::select(-id, -raster_id, -Population) %>%
                 as.matrix()
 
             mat_x_oos <- df_id %>%
                 filter(id == s) %>%            
-                dplyr::select(-id, -raster_id, -subsfarm) %>%
+                dplyr::select(-id, -raster_id, -Population) %>%
                 as.matrix()
 
             if (dim(mat_x_oos)[1] > 0 & dim(mat_x_train)[1] > 0){
@@ -113,7 +113,7 @@ for (s in id_vec){
             
                 pred_oos <- log(sum(predict(rf, mat_x_oos)$predictions))
 
-                pop_oos <- log(df_y$subsfarm[df_y$id == s][1])
+                pop_oos <- log(df_y$Population[df_y$id == s][1])
 
                 mse_list[[which(id_vec==s)]] <- c(pred_oos,pop_oos)
             }
@@ -121,10 +121,10 @@ for (s in id_vec){
     }
 }
 
-writeRaster(pop_rast, filename="data/subsfarm_rast.tif",
+writeRaster(pop_rast, filename="data/Population_rast.tif",
             format="GTiff", overwrite=T)
 
-save(mse_list, file="data/subsfarm_oos_err.RData")
+save(mse_list, file="data/Population_oos_err.RData")
 
 df_mse <- data.frame(pred = unlist(lapply(mse_list, function(x) x[1])),
                      pop = unlist(lapply(mse_list, function(x) x[2]))) %>%

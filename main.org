@@ -31,6 +31,8 @@ https://ubos.geo-solutions.it/layers/geonode:uganda_subcounties/metadata_detail
   - Standalone disag script,for kampala estimations
 - disag_all.R
   - National disaggregation
+- figures.R
+  - Takes disaggregation from disag_all.R to make figs
 
 * Kampala example
 
@@ -46,8 +48,8 @@ https://sedac.ciesin.columbia.edu/data/set/sdei-global-annual-gwr-pm2-5-modis-mi
 
 * Figures
 - Kampala example
-  - 4 figure diagram for population
-  - Estimates for 4 variables
+  + 4 figure diagram for population
+  + Estimates for 4 variables
 - oos error plots (binned) for each variable
 - Error correlations for variables
 
