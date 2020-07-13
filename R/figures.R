@@ -55,8 +55,9 @@ p.pop <- ggplot(df_err, aes(x=pop, y=pop_pred)) +
         )
     ) +
     theme_bw() +
+    ggtitle("Population") +
     theme(legend.title=element_blank(),
-          legend.position=c(.15,.85))
+          legend.position=c(.2,.85))
 
 p.tabooda <- ggplot(df_err[df_err$tabooda > 3,],
                     aes(x=tabooda, y=tabooda_pred)) + 
@@ -80,6 +81,7 @@ p.tabooda <- ggplot(df_err[df_err$tabooda > 3,],
         )
     ) +
     theme_bw() +
+    ggtitle("Tabooda Usage") +
     theme(legend.title=element_blank(),
           legend.position="none")
 
@@ -106,6 +108,7 @@ p.twomeals <- ggplot(df_err[df_err$twomeals < 9,],
         )
     ) +
     theme_bw() +
+    ggtitle("Fewer Than Two Meals per Day") +    
     theme(legend.title=element_blank(),
           legend.position="none")
 p.twomeals
@@ -119,8 +122,8 @@ p.subsfarm <- ggplot(df_err[df_err$subsfarm > 4.5,],
                      size=3, fun='mean', bins=15, geom='point') +
     ## scale_x_continuous(limits=c(3,10), expand=c(0,0)) +
     ## scale_y_continuous(limits=c(3,10), expand=c(0,0)) +
-    xlab(label="Census Subsistance Farmer Counts (log)") +
-    ylab(label="Out of Sample Estimated Subsistance Farmer Counts (log)") + 
+    xlab(label="Census Subsistence Farmer Counts (log)") +
+    ylab(label="Out of Sample Estimated Subsistence Farmer Counts (log)") + 
     scale_fill_discrete(labels=c("OOS log error",
                                  "Binned OOS log error")) + 
     guides(
@@ -132,13 +135,15 @@ p.subsfarm <- ggplot(df_err[df_err$subsfarm > 4.5,],
         )
     ) +
     theme_bw() +
+    ggtitle("Subsistence Farmers") +    
     theme(legend.title=element_blank(),
           legend.position="none")
 p.subsfarm
 
 p.oos <- (p.pop + p.tabooda) / (p.twomeals + p.subsfarm)
 
-ggsave(filename="figures/oos_scatter.png", plot=p.oos, scale=1.5)
+ggsave(filename="figures/oos_scatter.png", plot=p.oos, scale=1.3)
+
 
 p.corr <- ggplot(df_err) +
     geom_point(aes(x=pop_err, y=twomeals_err))
@@ -158,29 +163,3 @@ est_stack <- stack(raster("data/Population_rast.tif"),
                    raster("data/twomeals_rast.tif"),
                    raster("data/subsfarm_rast.tif"))
 
-df_est <- getValues(est_stack) %>%
-    as_tibble() %>%
-    filter(!is.na(Population_rast)) %>%
-    sample_frac(0.1)
-
-ggplot(ug) +
-    geom_point(aes(x=log(Population/area),
-                   y=log(tabooda/Population)))
-
-summary(lm(I(log(tabooda/Population)) ~ I(log(Population/area)), data=ug))
-
-summary(lm(I(log(tabooda_rast/Population_rast)) ~ I(log(Population_rast)), data=df_est))
-
-summary(lm(I(log(twomeals/Population)) ~ I(log(Population/area)), data=ug))
-
-summary(lm(I(log(twomeals_rast/Population_rast)) ~ I(log(Population_rast)), data=df_est))
-
-summary(lm(I(log(subsfarm/Population)) ~ I(log(Population/area)), data=ug))
-
-summary(lm(I(log(subsfarm_rast/Population_rast)) ~ I(log(Population_rast)), data=df_est))
-
-ggplot(df_est) +
-    geom_point(aes(x=log(Population_rast),
-                   y=log(tabooda_rast/Population_rast)))
-
-## Use subdistrict FE

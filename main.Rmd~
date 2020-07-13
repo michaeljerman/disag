@@ -1,0 +1,91 @@
+---
+title: "A General Method for Disaggregating Economic and Demographic Count Data"
+author: "Michael Jerman"
+date: \today
+output: pdf_document
+abstract: "Placeholder abstract"
+bibliography: bib.bib
+header-includes:
+  - \usepackage{rotate}
+  - \usepacakge{amssymb}
+  - \usepackage{threeparttable}
+  - \usepackage{setspace}
+  - \usepackage{dsfont}
+  - \doublespacing
+  - \usepackage[printfigures]{figcaps} 
+  - "%\figcapsoff % enable to keep floats in their positions"
+  - \usepackage{etoolbox}
+  - \BeforeBeginEnvironment{tabular}{\begin{singlespace}}
+  - \AfterEndEnvironment{tabular}{\end{singlespace}}
+  - \BeforeBeginEnvironment{threeparttable}{\begin{singlespace}}
+  - \AfterEndEnvironment{threeparttable}{\end{singlespace}}  
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, echo=F, warning=F, message=F,
+                      dev.args=list(bg="transparent"))
+
+
+dir <- "~/hd/disag"
+
+source("R/main.R")
+```
+
+# Introduction
+
+# Dasymetric Mapping
+
+# Algorithm 
+- Example: Census Counts in Kampala, Uganda
+
+# Inequality 
+Researchers interested in the distribution of economic activity are highly constrained by the availability of economic data, particularly in the developing world. 
+
+Denote the set of $n$ economic agents within a geographic area of interest as $N=\{1,2,\dots,n\}$. The function $L:\mathbb{P}(N) \rightarrow \mathbb{R}$ maps assigns an economic outcome to any subset of economic agents in $N$, such as income, wealth, or employment ($\mathbb{P}(N)$ is the power set of $N$). If economic outcomes are observable for each individual agent---$L(E)$ is known for all $E\subset \mathbb{P}(N)$---then inequality can be calculated in a straightforward manner. For instance, Theil's $T$ index can be calculated as 
+
+\begin{align}
+T = \dfrac{1}{n} \sum_{i = 1}^n \dfrac{L(\{i\})}{\widebar{L(N)}} \ln\left( \dfrac{L(\{i\})}{\widebar{L(N)}} \right), \label{eq:theil}
+\end{align}
+
+where $widebar{L(N)} = L(N)/|N|$ is the average economic outcome across the entire population $N$. 
+
+In most settings, $L(\cdot)$ is only observed over a small subset of $\mathbb{P}(N)$. For census and other spatial data, $L(\cdot)$ is only observed over spatial partitions of individual agents. Formally, let $D=\{D_1, D_2, \dots, D_J\}$ be a partition of $N$ such that $L(D_j)$ is observable for all $i=1,2,\dots,J$ spatial districts. While $L(\{i\})$ is unobserved, the economic outcome for each $i$ is indirectly observed through $i$'s membership in $D_j \in D$, for some $j$. The most common way to visualize $L(D_j)$ is with a choropleth map, which shows the geospatial partition of $N$ along with the value of $L(D_j)$ for each partition, typically represented on a color scale. For example, figure \ref{fig:chor} shows a choropleth map for Uganda, where each $D_j$ represents a census-defined subcounty and $L(D_j)$ is the aggregate nighttime-light luminosity of each subcounty.
+
+A decomposition of equation \ref{eq:theil} allows aggregate inequality to be described as:
+
+\begin{align}
+T &= \sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln \left(\dfrac{\widebar{L(D_j)}d}}{\widebar{L(N)}} \right) + \sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} T_j   \label{eq:decompose} \\
+T_j &= \sum_{i \in D_j} \dfrac{L(\{i\})}{\widebar{L(D_j)}} \ln\left( \dfrac{L(\{i\})}{\widebar{L(D_j)}} \right), \label{eq:withindistrict}
+\end{align}
+
+The first term on in equation \ref{eq:decompose} is between-district inequality, which can be calculated directly from choropleth values. However, overall inequality is also a function of the unobserved second term, which captures within-district inequality. Inequality calculations based only on between-district inequality can dramatically understate---or even overstate---the true level of inequality by omitting within-district inequality (equation \ref{eq:withindistrict}). 
+
+Dasymetric disaggregation of the choropleth using the previously described algorithm can provide information about the previously unobserved within-district inequality of nighttime light luminosity. Each district $D_j$ is partitioned by its component pixels. Denote this partition $P^j = \{P^j_1, P^j_2, \dots, P^j_K\}$, and note that $\bigcup_{j=1}^{|D|} P^j$ partitions $N$. Equation \ref{eq:theil} can therefore be further decomposed:
+
+\begin{align}
+T &= \sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\widebar{L(P)}}{\widebar{L(D_j)}} \right) + 
+\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\widebar{L(D_j)}}{\widebar{L(N)}} \right) +
+\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} T_p \label{eq:theilpixel}\\
+T_p &= \sum_{i \in P} \dfrac{L(\{i\})}{\widebar{L(P)}} \ln\left( \dfrac{L(\{i\})}{\widebar{L(P)}} \right) \label{eq:withinpixel}
+\end{align}
+
+The first term of equation \ref{eq:theilpixel} is the within-district, between-pixel inequality. The second term is the previously described between-district inequality. The last term is the unobserved within-pixel inequality. In essence, the unobserved "residual" component of equation \ref{eq:decompose} is decomposed into the observable between-pixel inequality term and an unobserved residual (equation \ref{eq:withinpixel}). Note that the unobserved residual approaches zero as $|P|\rightarrow 1$ for all $P\in \bigcup_{j=1}^{|D|}$ (each individual $i$ is uniquely observed), or as $L(\{i\}) \rightarrow \widebar{L(P)}$ for each $i \in P$ (marginal light output is the same for each agent within a pixel). In other words, unobserved residual inequality approaches zero as the pixel size gets smaller. 
+
+Monthly nighttime-light activity is observed at the $500m\times 500m$ level since 2012 by the Visible Infrared Imaging Radiometer Suite (VIIRS) onboard the Suomi National Polar-Orbiting Partnership spacecraft. The average luminosity for 2014 is calculated for each pixel then combined with the 2014 Ugandan census population data, algorithmically disaggregated to the same resolution as the VIIRS data. The result is a $500m$-resolution estimate of per-capita nighttime light luminosity for the entire country of Uganda.
+
+- figure: a: Raw per capita luminosity, b: district inequality
+
+- Kuznets
+
+# Poverty
+- Urban vs rural
+- Lights vs per capita
+- lights vs other measures
+
+# Pollution Exposure
+
+# Conclusion
+
+
+
+# References
