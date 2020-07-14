@@ -6,6 +6,7 @@ library(RStoolbox)
 library(patchwork)
 library(rasterVis)
 library(sf)
+library(fasterize)
 
 load("data/Population_oos_err.RData")
 
@@ -162,4 +163,10 @@ est_stack <- stack(raster("data/Population_rast.tif"),
                    raster("data/tabooda_rast.tif"),
                    raster("data/twomeals_rast.tif"),
                    raster("data/subsfarm_rast.tif"))
+
+light <- raster("data/viirs_uganda.tif")
+id_rast <- fasterize(ug, light, field="id")
+
+percap <- light/raster(est_stack, 1)
+
 
