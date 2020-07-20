@@ -78,9 +78,32 @@ The first term of equation \ref{eq:theilpixel} is the within-district, between-p
 
 Monthly nighttime-light activity is observed at the $500m\times 500m$ level since 2012 by the Visible Infrared Imaging Radiometer Suite (VIIRS) onboard the Suomi National Polar-Orbiting Partnership spacecraft. The average luminosity for 2014 is calculated for each pixel then combined with the 2014 Ugandan census population data, algorithmically disaggregated to the same resolution as the VIIRS data. The result is a $500m$-resolution estimate of per-capita nighttime light luminosity for the entire country of Uganda.
 
-- figure: a: Raw per capita luminosity, b: district inequality
 
-- Kuznets
+\begin{figure}[!ht]
+\centering
+\includegraphics{figures/theil.png}
+\caption{Per Capita Luminosity and Within Subdistrict Inequality Estimates}
+\label{fig:theil}
+\end{figure}
+
+
+\begin{figure}[!ht]
+\centering
+\includegraphics{figures/kuznets.png}
+\caption{Estimated Relationship Between Luminosity, Density, and Inequality}
+\label{fig:kuznets}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics{figures/ventiles.png}
+\caption{Estimated Distribution of Luminosity by Ventile}
+\label{fig:ventiles}
+\end{figure}
+
+- World Bank Headcount: 41.7% (2016), 2011 USD
+- within subcounty: .285278 (40.4%). Between districts: .4196191 (59.6%)
+  
 
 # Poverty
 - Urban vs rural

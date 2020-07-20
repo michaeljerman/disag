@@ -153,20 +153,216 @@ p.corr
 summary(lm(pop_err ~ subsfarm_err, data=df_err))
 
 
-ug <- st_read("data/gis/merged/uganda_merged.shp") %>%
-    st_transform(crs(ug_stack)) %>%
-    mutate(id = as.numeric(as.factor(paste0(County, Subcounty))),
-           logpop = log(Population),
-           area = as.numeric(st_area(ug)))
-
 est_stack <- stack(raster("data/Population_rast.tif"),
                    raster("data/tabooda_rast.tif"),
                    raster("data/twomeals_rast.tif"),
                    raster("data/subsfarm_rast.tif"))
 
+
+
 light <- raster("data/viirs_uganda.tif")
 id_rast <- fasterize(ug, light, field="id")
 
+
+est_id <- stack(raster(est_stack, 1), light, id_rast)
+names(est_id)  <- c("pop", "light", "id")
+
+df_t_dist <- getValues(est_id) %>%
+    as_tibble() %>%
+    filter(!is.na(pop), pop>=1) %>%    
+    mutate(light = light - min(light),
+           LN = sum(light),
+           LbarN = LN/sum(pop)) %>%    
+    group_by(id) %>%
+    mutate(LbarDj = sum(light)/sum(pop),
+           LbarP = light/pop,
+           logLPoverLD = log(LbarP/LbarDj),
+           LD = sum(light),
+           Tp = (light/LN)*logLPoverLD,
+           Td = (LD/LN)*log(LbarDj/LbarN),
+           Tp_uw = (light/LD)*log(light/LbarDj)) %>%
+    summarize(Tp = sum(Tp),
+              Td = Td[1],
+              Tp_uw = sum(Tp_uw),
+              light = sum(light))
+
+ug <- st_read("data/gis/merged/uganda_merged.shp") %>%
+    st_transform(crs(est_stack)) %>%
+    mutate(id = as.numeric(as.factor(paste0(County, Subcounty))),
+           logpop = log(Population))
+
+ug <- ug %>%
+    left_join(df_t_dist) %>%
+    mutate(lTp = log(Tp),
+           area=as.numeric(st_area(ug)))
+
+pal1 <-  rev(brewer.pal(9, "YlOrRd"))
+p.theil <- ggplot() +
+    geom_sf(data=ug,
+          color="#586e75",
+          size=.2,
+          aes(fill=Tp_uw),
+          show.legend=T) + 
+    scale_fill_gradientn(colors=rev(pal1),
+                         na.value="white",
+                         values=c(0,1),
+                         name="") +
+    theme_map() +
+    theme(legend.direction="vertical",
+          legend.position=c(.05,.65)) +
+    ggtitle("B: Within Subcounty Theil Index")  
+
 percap <- light/raster(est_stack, 1)
 
+lpc <- log(percap)
+
+p.percap <- ggR(lpc, geom_raster=T) +
+    geom_raster(interpolate=T) + 
+    scale_fill_gradientn(colors=rev(pal1),
+                         na.value="white",
+                         values=c(0,1)) +
+    geom_sf(data=ug,
+          color="#586e75",
+          size=.1,
+          fill=alpha("red", 0)) + 
+    theme_map() +
+    theme(legend.direction="vertical",
+          legend.position=c(.05,.65),
+          legend.title=element_blank()) +
+    ggtitle("A: Log Per Capita Luminosity Estimates")
+
+p.percap + p.theil
+
+ggsave(filename="figures/theil.png", plot=(p.percap+p.theil),
+       width=9, height=5)
+
+p.k <- ggplot(ug) +
+    geom_point(aes(x=log(light/Population), y=lTp)) +
+    xlab("Per capita luminosity") +
+    ylab("Log within-subcounty Theil index") +
+    ggtitle("A: Luminosity Kuznets Curve") +
+    theme_bw()
+
+df_pix <- getValues(est_id) %>%
+    as_tibble() %>%
+    filter(!is.na(pop)) %>%    
+    group_by(id) %>%
+    summarize(pixels=n()) %>%
+    right_join(ug)
+    
+p.dens  <- ggplot(df_pix ,aes(x=log(Population/pixels), y=lTp)) +
+    geom_point() +
+    xlab("Log population density") +
+    ylab("Log within-subcounty Theil index") +
+    ggtitle("B: Population Density and Inequality") +
+    theme_bw()
+
+ggsave(filename="figures/kuznets.png", (p.k + p.dens),
+       width=9, height=5)
+
+
+## Ventiles
+
+df_vent <- getValues(est_id) %>%
+    as_tibble() %>%
+    mutate(raster_id = row_number()) %>%
+    filter(!is.na(pop)) %>%
+    mutate(lpc = light/pop) %>%
+    arrange(lpc) %>%
+    mutate(quantile = cumsum(pop)/sum(pop),
+           q020 = as.numeric(quantile <= .2),
+           q2040 = as.numeric(quantile <= .4 & quantile >= .2),
+           q4060 = as.numeric(quantile >= .4 & quantile <= .6),
+           q6080 = as.numeric(quantile >= .6 & quantile <= .8),
+           q80100 = as.numeric(quantile >= .8),
+           headcount = as.numeric(quantile <= .417),
+           q90100 = as.numeric(quantile>=.9))
+
+quant_rast <- raster(est_id, 1)
+quant_rast[1:length(quant_rast)] <- NA
+quant_rast[df_vent$raster_id] <- 0
+
+quant_stack <- stack(quant_rast)
+quant_stack[[1]][df_vent$raster_id[df_vent$q020==1]] <- 1
+quant_stack <- stack(quant_stack, quant_rast)
+quant_stack[[2]][df_vent$raster_id[df_vent$q2040==1]] <- 1
+quant_stack <- stack(quant_stack, quant_rast)
+quant_stack[[3]][df_vent$raster_id[df_vent$q4060==1]] <- 1
+quant_stack <- stack(quant_stack, quant_rast)
+quant_stack[[4]][df_vent$raster_id[df_vent$q6080==1]] <- 1
+quant_stack <- stack(quant_stack, quant_rast)
+quant_stack[[5]][df_vent$raster_id[df_vent$q80100==1]] <- 1
+quant_stack <- stack(quant_stack, quant_rast)
+quant_stack[[6]][df_vent$raster_id[df_vent$headcount==1]] <- 1
+quant_stack <- stack(quant_stack, quant_rast)
+quant_stack[[7]][df_vent$raster_id[df_vent$q90100==1]] <- 1
+
+p.20 <- ggR(quant_stack[[1]], geom_raster=T) +
+    geom_raster(interpolate=F) + 
+    scale_fill_gradientn(colors=brewer.pal(7, "YlOrRd")[c(1,7)],
+                         na.value="white",
+                         name="") +
+    theme_map() +
+    theme(legend.position="none") + 
+    ggtitle("A: Bottom 20%") 
+
+p.40 <- ggR(quant_stack[[2]], geom_raster=T) +
+    geom_raster(interpolate=F) + 
+    scale_fill_gradientn(colors=brewer.pal(7, "YlOrRd")[c(1,7)],
+                         na.value="white",
+                         name="") +
+    theme_map() +
+    theme(legend.position="none") + 
+    ggtitle("B: 20% to 40%")
+
+p.60 <- ggR(quant_stack[[3]], geom_raster=T) +
+    geom_raster(interpolate=F) + 
+    scale_fill_gradientn(colors=brewer.pal(7, "YlOrRd")[c(1,7)],
+                         na.value="white",
+                         name="") +
+    theme_map() +
+    theme(legend.position="none") + 
+    ggtitle("C: Middle 20%")
+
+p.80 <- ggR(quant_stack[[4]], geom_raster=T) +
+    geom_raster(interpolate=F) + 
+    scale_fill_gradientn(colors=brewer.pal(7, "YlOrRd")[c(1,7)],
+                         na.value="white",
+                         name="") +
+    theme_map() +
+    theme(legend.position="none") + 
+    ggtitle("D: 60% to 80%")
+
+p.100 <- ggR(quant_stack[[5]], geom_raster=T) +
+    geom_raster(interpolate=F) + 
+    scale_fill_gradientn(colors=brewer.pal(7, "YlOrRd")[c(1,7)],
+                         na.value="white",
+                         name="") +
+    theme_map() +
+    theme(legend.position="none") + 
+    ggtitle("E: Top 20%")
+
+
+ggsave(filename="figures/ventiles.png", (p.20 + p.40 + p.60) / (p.80 + p.100))
+
+
+pal2 <- brewer.pal(7, "YlOrRd")[c(1,7)]
+pal2 <- c(brewer.pal(9, "PuBu")[8], pal2)
+
+h_rast <- quant_rast
+h_rast[1:length(h_rast)] <- NA
+h_rast[df_vent$raster_id] <- 0
+h_rast[df_vent$raster_id[df_vent$q90100 == 1]] <- 1
+h_rast[df_vent$raster_id[df_vent$headcount == 1]] <- -1
+
+p.h <- ggR(h_rast, geom_raster=T) +
+    geom_raster(interpolate=F) + 
+    scale_fill_gradientn(colors=pal2,
+                         na.value="white",
+                         name="") +
+    theme_map() +
+    theme(legend.position="none") + 
+    ggtitle("")
+
+p.h
 
