@@ -346,23 +346,7 @@ p.100 <- ggR(quant_stack[[5]], geom_raster=T) +
 ggsave(filename="figures/ventiles.png", (p.20 + p.40 + p.60) / (p.80 + p.100))
 
 
-pal2 <- brewer.pal(7, "YlOrRd")[c(1,7)]
-pal2 <- c(brewer.pal(9, "PuBu")[8], pal2)
+## Poverty
 
-h_rast <- quant_rast
-h_rast[1:length(h_rast)] <- NA
-h_rast[df_vent$raster_id] <- 0
-h_rast[df_vent$raster_id[df_vent$q90100 == 1]] <- 1
-h_rast[df_vent$raster_id[df_vent$headcount == 1]] <- -1
 
-p.h <- ggR(h_rast, geom_raster=T) +
-    geom_raster(interpolate=F) + 
-    scale_fill_gradientn(colors=pal2,
-                         na.value="white",
-                         name="") +
-    theme_map() +
-    theme(legend.position="none") + 
-    ggtitle("")
-
-p.h
 
