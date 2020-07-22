@@ -7,6 +7,7 @@ library(patchwork)
 library(rasterVis)
 library(sf)
 library(fasterize)
+library(lfe)
 
 load("data/Population_oos_err.RData")
 
@@ -112,7 +113,7 @@ p.twomeals <- ggplot(df_err[df_err$twomeals < 9,],
     ggtitle("Fewer Than Two Meals per Day") +    
     theme(legend.title=element_blank(),
           legend.position="none")
-p.twomeals
+## p.twomeals
 
 p.subsfarm <- ggplot(df_err[df_err$subsfarm > 4.5,],
                     aes(x=subsfarm, y=subsfarm_pred)) + 
@@ -139,16 +140,16 @@ p.subsfarm <- ggplot(df_err[df_err$subsfarm > 4.5,],
     ggtitle("Subsistence Farmers") +    
     theme(legend.title=element_blank(),
           legend.position="none")
-p.subsfarm
+## p.subsfarm
 
-p.oos <- (p.pop + p.tabooda) / (p.twomeals + p.subsfarm)
+## p.oos <- (p.pop + p.tabooda) / (p.twomeals + p.subsfarm)
 
-ggsave(filename="figures/oos_scatter.png", plot=p.oos, scale=1.3)
+## ggsave(filename="figures/oos_scatter.png", plot=p.oos, scale=1.3)
 
 
 p.corr <- ggplot(df_err) +
     geom_point(aes(x=pop_err, y=twomeals_err))
-p.corr
+## p.corr
 
 summary(lm(pop_err ~ subsfarm_err, data=df_err))
 
@@ -158,6 +159,10 @@ est_stack <- stack(raster("data/Population_rast.tif"),
                    raster("data/twomeals_rast.tif"),
                    raster("data/subsfarm_rast.tif"))
 
+ug <- st_read("data/gis/merged/uganda_merged.shp") %>%
+    st_transform(crs(est_stack)) %>%
+    mutate(id = as.numeric(as.factor(paste0(County, Subcounty))),
+           logpop = log(Population))
 
 
 light <- raster("data/viirs_uganda.tif")
@@ -186,10 +191,6 @@ df_t_dist <- getValues(est_id) %>%
               Tp_uw = sum(Tp_uw),
               light = sum(light))
 
-ug <- st_read("data/gis/merged/uganda_merged.shp") %>%
-    st_transform(crs(est_stack)) %>%
-    mutate(id = as.numeric(as.factor(paste0(County, Subcounty))),
-           logpop = log(Population))
 
 ug <- ug %>%
     left_join(df_t_dist) %>%
@@ -231,10 +232,10 @@ p.percap <- ggR(lpc, geom_raster=T) +
           legend.title=element_blank()) +
     ggtitle("A: Log Per Capita Luminosity Estimates")
 
-p.percap + p.theil
+## p.percap + p.theil
 
-ggsave(filename="figures/theil.png", plot=(p.percap+p.theil),
-       width=9, height=5)
+## ggsave(filename="figures/theil.png", plot=(p.percap+p.theil),
+##        width=9, height=5)
 
 p.k <- ggplot(ug) +
     geom_point(aes(x=log(light/Population), y=lTp)) +
@@ -257,8 +258,8 @@ p.dens  <- ggplot(df_pix ,aes(x=log(Population/pixels), y=lTp)) +
     ggtitle("B: Population Density and Inequality") +
     theme_bw()
 
-ggsave(filename="figures/kuznets.png", (p.k + p.dens),
-       width=9, height=5)
+## ggsave(filename="figures/kuznets.png", (p.k + p.dens),
+##        width=9, height=5)
 
 
 ## Ventiles
@@ -343,9 +344,70 @@ p.100 <- ggR(quant_stack[[5]], geom_raster=T) +
     ggtitle("E: Top 20%")
 
 
-ggsave(filename="figures/ventiles.png", (p.20 + p.40 + p.60) / (p.80 + p.100))
+## ggsave(filename="figures/ventiles.png", (p.20 + p.40 + p.60) / (p.80 + p.100))
 
 
 ## Poverty
 
+df_pov <- df_vent %>%
+    group_by(id) %>%
+    summarize(id_pop = sum(pop),
+              lpc = sum(light)/id_pop,
+              pov_pop = sum(pop[headcount==1]),
+              head_rat = pov_pop/id_pop) 
 
+
+p.pov <- qplot(head_rat, log(lpc), data=df_pov) +
+    xlab("Pixel Headcount Ratio") +
+    ylab("Subcounty Aggregate Light per Capita (log)") + 
+    theme_bw()
+
+## ggsave(filename="figures/headcount.png", p.pov)
+
+
+df_othpov <- getValues(stack(est_stack,light,id_rast)) %>%
+    as_tibble() %>%
+    filter(!is.na(Population_rast)) %>%
+    mutate(light = viirs_uganda - min(viirs_uganda) + .1,
+           lpc = light/Population_rast,
+           tpc = tabooda_rast/Population_rast,
+           tmpc = twomeals_rast/Population_rast,
+           subspc = subsfarm_rast/Population_rast)
+
+lmtabooda <- felm(I(log(lpc)) ~ 0 | layer, data=df_othpov)
+df_othpov$tabooda_resid <- lmtabooda$residuals
+
+qplot(log(tpc), tabooda_resid,
+      data=df_othpov[sample(1:dim(df_othpov)[1], 1e4),]) +
+    geom_smooth(method="lm")
+
+summary(felm(I(log(light)) ~ I(log(tabooda_rast)) | layer,
+             data=df_othpov))
+
+summary(felm(I(log(lpc)) ~ I(log(subspc)) + I(log(subspc)^2) + I(log(subspc)^3), data=df_othpov))
+
+
+
+df.us <- df %>%
+    filter(country == "United States of America")
+
+df.jp <-  df %>%
+    filter(country == "Japan")
+
+df.eu <-  df %>%
+    filter(currency == "Euro")
+
+p <- ggplot() +
+    geom_line(data=df, aes(x=year, y=log(rgdpo/pop), group=country),
+              show.legend=F, color="lightgrey") +
+    geom_line(data=df.eu, aes(x=year, y=log(rgdpo/pop), group=country),
+              show.legend=F, lwd=1.2, color="green") +
+    geom_line(data=df.us, aes(x=year, y=log(rgdpo/pop), color="blue"),
+              show.legend=F, lwd=1.2) +
+    geom_line(data=df.jp, aes(x=year, y=log(rgdpo/pop), color="red"),
+              show.legend=F, lwd=1.2) +
+    xlab("Year") +
+    ylab("Log Per Capita GDP") +
+    theme_bw()
+
+ggsave("~/Downloads/gdp.png", p)

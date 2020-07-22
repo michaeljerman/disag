@@ -349,4 +349,3 @@ ggsave(filename="figures/ventiles.png", (p.20 + p.40 + p.60) / (p.80 + p.100))
 ## Poverty
 
 
-
