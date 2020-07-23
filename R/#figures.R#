@@ -387,27 +387,42 @@ summary(felm(I(log(light)) ~ I(log(tabooda_rast)) | layer,
 summary(felm(I(log(lpc)) ~ I(log(subspc)) + I(log(subspc)^2) + I(log(subspc)^3), data=df_othpov))
 
 
+d <- 0.05
+a <- .3
+beta <- (1-a)*d
 
-df.us <- df %>%
-    filter(country == "United States of America")
+f <- function(k) k^a
+kp1 <- function(k,s) s*f(k) + (1-d)*k
+yss <- function(s) (s/d)^(a/(1-a))
+kss <- function(s) (s/d)^(1/(1-a))
 
-df.jp <-  df %>%
-    filter(country == "Japan")
+s1 <- .5
+y1 <- rep(0, 100)
+k1 <- rep(kss(s1) - 5, 100)
+y1[1] <- f(k1[1])
 
-df.eu <-  df %>%
-    filter(currency == "Euro")
+s2 <- .5
+y2 <- rep(0, 100)
+k2 <- rep(kss(s1) + 5, 100)
+y2[1] <- f(k2[1])
 
-p <- ggplot() +
-    geom_line(data=df, aes(x=year, y=log(rgdpo/pop), group=country),
-              show.legend=F, color="lightgrey") +
-    geom_line(data=df.eu, aes(x=year, y=log(rgdpo/pop), group=country),
-              show.legend=F, lwd=1.2, color="green") +
-    geom_line(data=df.us, aes(x=year, y=log(rgdpo/pop), color="blue"),
-              show.legend=F, lwd=1.2) +
-    geom_line(data=df.jp, aes(x=year, y=log(rgdpo/pop), color="red"),
-              show.legend=F, lwd=1.2) +
-    xlab("Year") +
-    ylab("Log Per Capita GDP") +
+for (i in 2:100){
+    k1[i] <- kp1(k1[i-1], s1)
+    y1[i] <- f(k1[i])
+    k2[i] <- kp1(k2[i-1], s2)
+    y2[i] <- f(k2[i])
+}
+
+df <- data.frame(Time=1:100, Income=y1, Country="A")
+df <- rbind(df, data.frame(Time=1:100, Income=y1 - .2, Country="B"))
+df <- rbind(df, data.frame(Time=1:100, Income=y2, Country="C"))
+df <- rbind(df, data.frame(Time=1:100, Income=y2 + .2, Country="D"))
+
+p.sigma <- ggplot(df) +
+    geom_line(aes(x=Time, y=Income, color=Country)) +
+    geom_hline(yintercept=yss(s1), lty="dashed") +
+    ggtitle("Sigma convergence, no beta convergence") + 
     theme_bw()
 
-ggsave("~/Downloads/gdp.png", p)
+ggsave("~/Downloads/sigma_no_beta.png", p.sigma)
+
