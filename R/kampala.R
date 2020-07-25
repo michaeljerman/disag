@@ -43,7 +43,7 @@ plot(ug["logpop"], add=T, pal=pal1)
 p.rast <- ggRGB(kam_stack, r = 4, g = 3, b = 2, scale=40, limits=c(0,40)) +
     geom_sf(data=ug, alpha=0, color="black", size=.15) +
     coord_sf(ylim = c(0.10,0.51), xlim=c(32.39, 32.92)) +
-    ggtitle("Raw Satellite Data") +
+    ggtitle("A: Raw Satellite Data") +
     theme_map() 
       
 p.chl <- ggplot() +
@@ -62,7 +62,7 @@ p.chl <- ggplot() +
     theme(legend.direction="vertical",
           legend.position=c(1,.25),
           plot.margin=unit(c(0,1.6,0,0),"cm")) +
-    ggtitle("Census Population Data")  
+    ggtitle("B: Census Population Data")  
 
 (p.rast + p.chl)
 
@@ -139,7 +139,7 @@ for (s in id_kam){
 
         df_y <- df_y %>%
             ungroup() %>%
-            mutate(pred = ranger::predictions(rf)) %>%
+            mutate(pred = predict(rf, mat_x)$predictions) %>%
             group_by(id) %>%
             mutate(y0 = rescale(pred, Population))
 
@@ -169,7 +169,7 @@ for (s in id_kam){
             dplyr::select(-id, -raster_id, -Population) %>%
             as.matrix()
 
-
+ 
         pred_oos <- log(sum(predict(rf, mat_x_oos)$predictions))
 
         pop_oos <- log(df_y$Population[df_y$id == s][1])
@@ -211,7 +211,7 @@ plot_fun <- function(iter){
         theme(legend.direction="vertical",
               legend.position=c(1,.25),
               plot.margin=unit(c(0,1.6,0,0),"cm")) +
-        ggtitle(paste0("Disaggregated Population (k=",iter,")")) +
+        ggtitle(paste0("D: Disaggregated Population")) +
         coord_sf(ylim = c(0.10,0.51), xlim=c(32.39, 32.92)) 
 
     p.oos <- ggplot(df.oos[df.oos$iteration <= iter,]) +
@@ -224,7 +224,7 @@ plot_fun <- function(iter){
         scale_alpha_manual(values=rev(c(.3, 1))) +
         scale_color_manual(values=rev(c("black", "red"))) +        
         geom_hline(yintercept=0) + geom_vline(xintercept=0) +
-        ggtitle(paste0("Out of Sample MSE")) +
+        ggtitle(paste0("C: Out of Sample MSE")) +
         xlab("Iteration k") + ylab("Squared log error") +
         theme_map() +
         theme(axis.title.x = element_text(),
@@ -238,11 +238,11 @@ plot_fun <- function(iter){
     return((p.rast + p.chl) / (p.oos + p.est))
 }
 
-plot_fun(0)
+plot_fun(20)
 
-for (i in 0:25){
-    ggsave(filename=paste0("figures/est",i,".png"), plot=plot_fun(i))
-}
+## for (i in 0:25){
+##     ggsave(filename=paste0("figures/est",i,".png"), plot=plot_fun(i))
+## }
 
 ## convert -resize 50% -delay 75 -loop 150 est0.png est1.png est2.png est3.png est4.png est5.png est6.png est7.png est8.png est9.png est10.png est11.png est12.png est13.png est14.png est15.png est16.png est17.png est18.png est19.png est20.png est21.png est22.png est23.png est24.png est25.png est.gif
 

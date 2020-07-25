@@ -7,6 +7,8 @@ library(patchwork)
 library(rasterVis)
 library(sf)
 library(fasterize)
+library(stargazer)
+library(starpolishr)
 
 load("data/Population_oos_err.RData")
 
@@ -96,7 +98,7 @@ p.twomeals <- ggplot(df_err[df_err$twomeals < 9,],
                      size=3, fun='mean', bins=15, geom='point') +
     ## scale_x_continuous(limits=c(3,10), expand=c(0,0)) +
     ## scale_y_continuous(limits=c(3,10), expand=c(0,0)) +
-    xlab(label="Census Count of People with Fewer than Two Meals per Day (log)") +
+    xlab(label="Census Count of People with Greater than Two Meals per Day (log)") +
     ylab(label="Out of Sample Estimated Counts (log)") + 
     scale_fill_discrete(labels=c("OOS log error",
                                  "Binned OOS log error")) + 
@@ -109,10 +111,10 @@ p.twomeals <- ggplot(df_err[df_err$twomeals < 9,],
         )
     ) +
     theme_bw() +
-    ggtitle("Fewer Than Two Meals per Day") +    
+    ggtitle("Greater Than Two Meals per Day") +    
     theme(legend.title=element_blank(),
           legend.position="none")
-p.twomeals
+## p.twomeals
 
 p.subsfarm <- ggplot(df_err[df_err$subsfarm > 4.5,],
                     aes(x=subsfarm, y=subsfarm_pred)) + 
@@ -139,16 +141,16 @@ p.subsfarm <- ggplot(df_err[df_err$subsfarm > 4.5,],
     ggtitle("Subsistence Farmers") +    
     theme(legend.title=element_blank(),
           legend.position="none")
-p.subsfarm
+## p.subsfarm
 
 p.oos <- (p.pop + p.tabooda) / (p.twomeals + p.subsfarm)
 
-ggsave(filename="figures/oos_scatter.png", plot=p.oos, scale=1.3)
+## ggsave(filename="figures/oos_scatter.png", plot=p.oos, scale=1.3)
 
 
 p.corr <- ggplot(df_err) +
     geom_point(aes(x=pop_err, y=twomeals_err))
-p.corr
+## p.corr
 
 summary(lm(pop_err ~ subsfarm_err, data=df_err))
 
@@ -158,6 +160,10 @@ est_stack <- stack(raster("data/Population_rast.tif"),
                    raster("data/twomeals_rast.tif"),
                    raster("data/subsfarm_rast.tif"))
 
+ug <- st_read("data/gis/merged/uganda_merged.shp") %>%
+    st_transform(crs(est_stack)) %>%
+    mutate(id = as.numeric(as.factor(paste0(County, Subcounty))),
+           logpop = log(Population))
 
 
 light <- raster("data/viirs_uganda.tif")
@@ -186,10 +192,6 @@ df_t_dist <- getValues(est_id) %>%
               Tp_uw = sum(Tp_uw),
               light = sum(light))
 
-ug <- st_read("data/gis/merged/uganda_merged.shp") %>%
-    st_transform(crs(est_stack)) %>%
-    mutate(id = as.numeric(as.factor(paste0(County, Subcounty))),
-           logpop = log(Population))
 
 ug <- ug %>%
     left_join(df_t_dist) %>%
@@ -231,10 +233,10 @@ p.percap <- ggR(lpc, geom_raster=T) +
           legend.title=element_blank()) +
     ggtitle("A: Log Per Capita Luminosity Estimates")
 
-p.percap + p.theil
+## p.percap + p.theil
 
-ggsave(filename="figures/theil.png", plot=(p.percap+p.theil),
-       width=9, height=5)
+## ggsave(filename="figures/theil.png", plot=(p.percap+p.theil),
+##        width=9, height=5)
 
 p.k <- ggplot(ug) +
     geom_point(aes(x=log(light/Population), y=lTp)) +
@@ -257,8 +259,8 @@ p.dens  <- ggplot(df_pix ,aes(x=log(Population/pixels), y=lTp)) +
     ggtitle("B: Population Density and Inequality") +
     theme_bw()
 
-ggsave(filename="figures/kuznets.png", (p.k + p.dens),
-       width=9, height=5)
+## ggsave(filename="figures/kuznets.png", (p.k + p.dens),
+##        width=9, height=5)
 
 
 ## Ventiles
@@ -298,7 +300,7 @@ quant_stack <- stack(quant_stack, quant_rast)
 quant_stack[[7]][df_vent$raster_id[df_vent$q90100==1]] <- 1
 
 p.20 <- ggR(quant_stack[[1]], geom_raster=T) +
-    geom_raster(interpolate=F) + 
+    geom_raster(interpolate=T) + 
     scale_fill_gradientn(colors=brewer.pal(7, "YlOrRd")[c(1,7)],
                          na.value="white",
                          name="") +
@@ -307,7 +309,7 @@ p.20 <- ggR(quant_stack[[1]], geom_raster=T) +
     ggtitle("A: Bottom 20%") 
 
 p.40 <- ggR(quant_stack[[2]], geom_raster=T) +
-    geom_raster(interpolate=F) + 
+    geom_raster(interpolate=T) + 
     scale_fill_gradientn(colors=brewer.pal(7, "YlOrRd")[c(1,7)],
                          na.value="white",
                          name="") +
@@ -316,7 +318,7 @@ p.40 <- ggR(quant_stack[[2]], geom_raster=T) +
     ggtitle("B: 20% to 40%")
 
 p.60 <- ggR(quant_stack[[3]], geom_raster=T) +
-    geom_raster(interpolate=F) + 
+    geom_raster(interpolate=T) + 
     scale_fill_gradientn(colors=brewer.pal(7, "YlOrRd")[c(1,7)],
                          na.value="white",
                          name="") +
@@ -325,7 +327,7 @@ p.60 <- ggR(quant_stack[[3]], geom_raster=T) +
     ggtitle("C: Middle 20%")
 
 p.80 <- ggR(quant_stack[[4]], geom_raster=T) +
-    geom_raster(interpolate=F) + 
+    geom_raster(interpolate=T) + 
     scale_fill_gradientn(colors=brewer.pal(7, "YlOrRd")[c(1,7)],
                          na.value="white",
                          name="") +
@@ -334,7 +336,7 @@ p.80 <- ggR(quant_stack[[4]], geom_raster=T) +
     ggtitle("D: 60% to 80%")
 
 p.100 <- ggR(quant_stack[[5]], geom_raster=T) +
-    geom_raster(interpolate=F) + 
+    geom_raster(interpolate=T) + 
     scale_fill_gradientn(colors=brewer.pal(7, "YlOrRd")[c(1,7)],
                          na.value="white",
                          name="") +
@@ -342,10 +344,64 @@ p.100 <- ggR(quant_stack[[5]], geom_raster=T) +
     theme(legend.position="none") + 
     ggtitle("E: Top 20%")
 
+## (p.20 + p.40 + p.60) / (p.80 + p.100)
 
-ggsave(filename="figures/ventiles.png", (p.20 + p.40 + p.60) / (p.80 + p.100))
+## ggsave(filename="figures/ventiles.png", (p.20 + p.40 + p.60) / (p.80 + p.100))
 
 
 ## Poverty
 
+df_pov <- df_vent %>%
+    group_by(id) %>%
+    summarize(id_pop = sum(pop),
+              lpc = sum(light)/id_pop,
+              pov_pop = sum(pop[headcount==1]),
+              head_rat = pov_pop/id_pop,
+              dens = 4*id_pop/n()) 
+
+
+p.pov <- ggplot(df_pov) +
+    geom_point(aes(x=head_rat, y=log(lpc), size=dens),
+               alpha=.3) +
+    scale_radius(range=c(1,12)) +
+    scale_size("Population density \nper square km") + 
+    xlab("Pixel Headcount Ratio") +
+    ylab("Subcounty Aggregate Light per Capita (log)") + 
+    theme_bw() +
+    theme(legend.position=c(.85, .85))
+p.pov
+          
+
+## ggsave(filename="figures/headcount.png", p.pov)
+
+df_othpov <- getValues(stack(est_stack,light,id_rast)) %>%
+    as_tibble() %>%
+    filter(!is.na(Population_rast)) %>%
+    mutate(light = viirs_uganda - min(viirs_uganda) + .1,
+           pop = Population_rast,
+           tab = tabooda_rast,
+           tm = twomeals_rast,
+           subs = subsfarm_rast)
+
+ltab <- lm(log(tab) ~ I(log(light)) + I(log(pop)),
+           data=df_othpov)
+
+ltm <- lm(log(tm) ~ I(log(light)) + I(log(pop)),
+           data=df_othpov)
+
+lsubs <- lm(log(subs) ~ I(log(light)) + I(log(pop)),
+           data=df_othpov)
+
+stargazer(ltab, ltm, lsubs,
+          omit=c("Constant"),    
+          title="Luminosity as a Pixel-Level Predictor of Other Census Counts", 
+          dep.var.labels=c("Tabooda", "$>$ Two Meals", "Subsistance Farms"),
+          keep.stat = c("n", "rsq"),
+          header=F, table.placement="!t",
+          no.space=F,
+          covariate.labels=c("Luminosity", "Population"),
+          label="tab:lights") %>%
+    star_notes_tex(note.type = "threeparttable",
+                   note = "$^{*}$p$<$0.1; $^{**}$p$<$0.05; $^{***}$p$<$0.01. All variables are in natural logs.") %>%
+    star_tex_write(file="figures/tab_lights.tex")
 

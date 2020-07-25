@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020/Arch Linux) (preloaded format=pdflatex 2020.7.19)  19 JUL 2020 18:56
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020/Arch Linux) (preloaded format=pdflatex 2020.7.19)  24 JUL 2020 23:47
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -796,132 +796,190 @@ File: ts1lmr.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
 \tf@pof=\write3
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 114.
+(Font)              <10> on input line 122.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 114.
+(Font)              <7> on input line 122.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 114.
+(Font)              <5> on input line 122.
 [1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
 
-LaTeX Warning: Reference `fig:chor' on page 2 undefined on input line 141.
+LaTeX Warning: Reference `fig:kampala' on page 2 undefined on input line 149.
 
-[2] [3] (./main.lofpdfTeX warning (ext4): destination with the same identifier 
-(name{figure.1}) has been already used, duplicate ignored
+[2] (./figures/tab_lights.tex
+\tf@pot=\write4
+) [3] (./main.lotpdfTeX warning (ext4): destination with the same identifier (n
+ame{table.1}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.3 ...xel-Level Predictor of Other Census Counts}
+                                                  ) [4
+
+] (./main.lofpdfTeX warning (ext4): destination with the same identifier (name{
+figure.1}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
 l.5 \caption
-            {Out of Sample Errors}pdfTeX warning (ext4): destination with the s
-ame identifier (name{figure.1}) has been already used, duplicate ignored
+            {Population Disaggregation of Kampala, Uganda}pdfTeX warning (ext4)
+: destination with the same identifier (name{figure.1}) has been already used, 
+duplicate ignored
 <to be read again> 
                    \relax 
-l.5 \caption{Out of Sample Errors}
-                                  pdfTeX warning (ext4): destination with the s
-ame identifier (name{figure.2}) has been already used, duplicate ignored
-<to be read again> 
-                   \relax 
-l.12 \caption
-             {Per Capita Luminosity and Within Subdistrict Inequality Estima...
-pdfTeX warning (ext4): destination with the same identifier (name{figure.2}) ha
-s been already used, duplicate ignored
-<to be read again> 
-                   \relax 
-l.12 ...d Within Subdistrict Inequality Estimates}
+l.5 ...pulation Disaggregation of Kampala, Uganda}
                                                   pdfTeX warning (ext4): destin
-ation with the same identifier (name{figure.3}) has been already used, duplicat
+ation with the same identifier (name{figure.2}) has been already used, duplicat
 e ignored
 <to be read again> 
                    \relax 
-l.20 \caption
-             {Estimated Relationship Between Luminosity, Density, and Inequa...
+l.13 \caption
+             {Out of Sample Errors}pdfTeX warning (ext4): destination with the 
+same identifier (name{figure.2}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.13 \caption{Out of Sample Errors}
+                                   pdfTeX warning (ext4): destination with the 
+same identifier (name{figure.3}) has been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.21 \caption
+             {Per Capita Luminosity and Within Subdistrict Inequality Estima...
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.20 ...tween Luminosity, Density, and Inequality}
+l.21 ...d Within Subdistrict Inequality Estimates}
                                                   pdfTeX warning (ext4): destin
 ation with the same identifier (name{figure.4}) has been already used, duplicat
 e ignored
 <to be read again> 
                    \relax 
-l.28 \caption
+l.29 \caption
+             {Estimated Relationship Between Luminosity, Density, and Inequa...
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4}) ha
+s been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.29 ...tween Luminosity, Density, and Inequality}
+                                                  pdfTeX warning (ext4): destin
+ation with the same identifier (name{figure.5}) has been already used, duplicat
+e ignored
+<to be read again> 
+                   \relax 
+l.37 \caption
              {Estimated Distribution of Luminosity by Ventile}pdfTeX warning (e
-xt4): destination with the same identifier (name{figure.4}) has been already us
+xt4): destination with the same identifier (name{figure.5}) has been already us
 ed, duplicate ignored
 <to be read again> 
                    \relax 
-l.28 ...ted Distribution of Luminosity by Ventile}
-                                                  ) [4
+l.37 ...ted Distribution of Luminosity by Ventile}
+                                                  pdfTeX warning (ext4): destin
+ation with the same identifier (name{figure.6}) has been already used, duplicat
+e ignored
+<to be read again> 
+                   \relax 
+l.45 \caption
+             {Subcounty Per Capita Lights and Estimated Headcount Ratios}pdfTeX
+ warning (ext4): destination with the same identifier (name{figure.6}) has been
+ already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.45 ...ita Lights and Estimated Headcount Ratios}
+                                                  ) [5
+
 
 ] (./main.lof
-<./figures/oos_scatter.png, id=71, 858.5676pt x 674.2791pt>
-File: ./figures/oos_scatter.png Graphic file (type png)
-<use ./figures/oos_scatter.png>
-Package pdftex.def Info: ./figures/oos_scatter.png  used on input line 4.
-(pdftex.def)             Requested size: 469.7507pt x 368.92038pt.
+<./figures/est25.png, id=84, 660.5478pt x 518.6577pt>
+File: ./figures/est25.png Graphic file (type png)
+<use ./figures/est25.png>
+Package pdftex.def Info: ./figures/est25.png  used on input line 4.
+(pdftex.def)             Requested size: 469.75824pt x 368.851pt.
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.5 \caption{Out of Sample Errors}
-                                  
-<figures/theil.png, id=72, 650.43pt x 361.35pt>
-File: figures/theil.png Graphic file (type png)
-<use figures/theil.png>
-Package pdftex.def Info: figures/theil.png  used on input line 11.
-(pdftex.def)             Requested size: 469.76817pt x 260.98232pt.
+l.5 ...pulation Disaggregation of Kampala, Uganda}
+                                                  
+<./figures/oos_scatter.png, id=85, 856.3995pt x 672.5928pt>
+File: ./figures/oos_scatter.png Graphic file (type png)
+<use ./figures/oos_scatter.png>
+Package pdftex.def Info: ./figures/oos_scatter.png  used on input line 12.
+(pdftex.def)             Requested size: 469.7667pt x 368.94194pt.
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.12 ...d Within Subdistrict Inequality Estimates}
-                                                  
-<figures/kuznets.png, id=73, 650.43pt x 361.35pt>
-File: figures/kuznets.png Graphic file (type png)
-<use figures/kuznets.png>
-Package pdftex.def Info: figures/kuznets.png  used on input line 19.
+l.13 \caption{Out of Sample Errors}
+                                   
+<figures/theil.png, id=86, 650.43pt x 361.35pt>
+File: figures/theil.png Graphic file (type png)
+<use figures/theil.png>
+Package pdftex.def Info: figures/theil.png  used on input line 20.
 (pdftex.def)             Requested size: 469.76817pt x 260.98232pt.
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.20 ...tween Luminosity, Density, and Inequality}
-                                                   [5
+l.21 ...d Within Subdistrict Inequality Estimates}
+                                                   [6
 
 
- <./figures/oos_scatter.png (PNG copy)>]
-<figures/ventiles.png, id=79, 658.6206pt x 517.4532pt>
-File: figures/ventiles.png Graphic file (type png)
-<use figures/ventiles.png>
-Package pdftex.def Info: figures/ventiles.png  used on input line 27.
-(pdftex.def)             Requested size: 469.76448pt x 369.07611pt.
+ <./figures/est25.png (PNG copy)>]
+<figures/kuznets.png, id=92, 650.43pt x 361.35pt>
+File: figures/kuznets.png Graphic file (type png)
+<use figures/kuznets.png>
+Package pdftex.def Info: figures/kuznets.png  used on input line 28.
+(pdftex.def)             Requested size: 469.76817pt x 260.98232pt.
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.28 ...ted Distribution of Luminosity by Ventile}
-                                                  ) [6 <./figures/theil.png (PN
-G copy)> <./figures/kuznets.png>] [7 <./figures/ventiles.png (PNG copy)>]
-Package atveryend Info: Empty hook `BeforeClearDocument' on input line 251.
-Package atveryend Info: Empty hook `AfterLastShipout' on input line 251.
+l.29 ...tween Luminosity, Density, and Inequality}
+                                                   [7 <./figures/oos_scatter.pn
+g (PNG copy)>]
+<figures/ventiles.png, id=98, 658.6206pt x 517.4532pt>
+File: figures/ventiles.png Graphic file (type png)
+<use figures/ventiles.png>
+Package pdftex.def Info: figures/ventiles.png  used on input line 36.
+(pdftex.def)             Requested size: 469.76448pt x 369.07611pt.
+pdfTeX warning (ext4): destination with the same identifier (name{figure.5}) ha
+s been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.37 ...ted Distribution of Luminosity by Ventile}
+                                                  
+<figures/headcount.png, id=99, 658.6206pt x 517.4532pt>
+File: figures/headcount.png Graphic file (type png)
+<use figures/headcount.png>
+Package pdftex.def Info: figures/headcount.png  used on input line 44.
+(pdftex.def)             Requested size: 469.76448pt x 369.07611pt.
+pdfTeX warning (ext4): destination with the same identifier (name{figure.6}) ha
+s been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.45 ...ita Lights and Estimated Headcount Ratios}
+                                                   [8 <./figures/theil.png (PNG
+ copy)> <./figures/kuznets.png>]) [9 <./figures/ventiles.png (PNG copy)>] [10 <
+./figures/headcount.png>]
+Package atveryend Info: Empty hook `BeforeClearDocument' on input line 285.
+Package atveryend Info: Empty hook `AfterLastShipout' on input line 285.
 (./main.aux)
-Package atveryend Info: Executing hook `AtVeryEndDocument' on input line 251.
-Package atveryend Info: Empty hook `AtEndAfterFileList' on input line 251.
+Package atveryend Info: Executing hook `AtVeryEndDocument' on input line 285.
+Package atveryend Info: Empty hook `AtEndAfterFileList' on input line 285.
 
 LaTeX Warning: There were undefined references.
 
  ) 
 Here is how much of TeX's memory you used:
- 13869 strings out of 480478
- 198578 string characters out of 5905959
- 485283 words of memory out of 5000000
- 29545 multiletter control sequences out of 15000+600000
- 589120 words of font info for 104 fonts, out of 8000000 for 9000
+ 13929 strings out of 480478
+ 199421 string characters out of 5905959
+ 485364 words of memory out of 5000000
+ 29572 multiletter control sequences out of 15000+600000
+ 604400 words of font info for 115 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 41i,12n,42p,803b,348s stack positions out of 5000i,500n,10000p,200000b,80000s
-{/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/share/texmf-dis
-t/fonts/enc/dvips/lm/lm-ec.enc}{/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-rm.
+ 41i,12n,42p,803b,383s stack positions out of 5000i,500n,10000p,200000b,80000s
+{/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}{/usr/share/texmf-dist/fo
+nts/enc/dvips/lm/lm-mathit.enc}{/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-rm.
 enc}{/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}</usr/share/texmf-dist
 /fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf-dist/fonts/type1/public/lm/
 lmbx12.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmbx9.pfb></usr/share/t
@@ -930,14 +988,18 @@ ublic/lm/lmmi5.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmmi7.pfb></usr
 /share/texmf-dist/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf-dist/fonts/
 type1/public/lm/lmr12.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmr17.pf
 b></usr/share/texmf-dist/fonts/type1/public/lm/lmr7.pfb></usr/share/texmf-dist/
-fonts/type1/public/lm/lmr9.pfb></usr/share/texmf-dist/fonts/type1/public/mathab
-x-type1/matha10.pfb></usr/share/texmf-dist/fonts/type1/public/mathabx-type1/mat
-ha7.pfb></usr/share/texmf-dist/fonts/type1/public/mathabx-type1/mathx10.pfb></u
-sr/share/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on main.pdf (7 pages, 3745828 bytes).
+fonts/type1/public/lm/lmr8.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmr
+9.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmri10.pfb></usr/share/texmf
+-dist/fonts/type1/public/lm/lmri8.pfb></usr/share/texmf-dist/fonts/type1/public
+/mathabx-type1/matha10.pfb></usr/share/texmf-dist/fonts/type1/public/mathabx-ty
+pe1/matha6.pfb></usr/share/texmf-dist/fonts/type1/public/mathabx-type1/matha7.p
+fb></usr/share/texmf-dist/fonts/type1/public/mathabx-type1/matha8.pfb></usr/sha
+re/texmf-dist/fonts/type1/public/mathabx-type1/mathx10.pfb></usr/share/texmf-di
+st/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on main.pdf (10 pages, 5552521 bytes).
 PDF statistics:
- 153 PDF objects out of 1000 (max. 8388607)
- 122 compressed objects within 2 object streams
- 35 named destinations out of 1000 (max. 500000)
- 12309 words of extra memory for PDF output out of 14400 (max. 10000000)
+ 195 PDF objects out of 1000 (max. 8388607)
+ 153 compressed objects within 2 object streams
+ 42 named destinations out of 1000 (max. 500000)
+ 18463 words of extra memory for PDF output out of 20736 (max. 10000000)
 

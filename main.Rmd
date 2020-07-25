@@ -39,8 +39,17 @@ dir <- "~/hd/disag"
 
 \begin{figure}
 \centering
+\includegraphics{./figures/est25.png}
+\caption{Population Disaggregation of Kampala, Uganda}
+\label{fig:kampala}
+\end{figure}
+
+
+\begin{figure}
+\centering
 \includegraphics{./figures/oos_scatter.png}
 \caption{Out of Sample Errors}
+\label{fig:oos}
 \end{figure}
 
 # Inequality 
@@ -54,7 +63,7 @@ T = \sum_{i = 1}^n \dfrac{L(\{i\})}{L(N)} \ln\left( \dfrac{L(\{i\})}{\bar{L}(N)}
 
 where $\bar{L}(E) = L(E)/|E|$ is the average economic outcome across all agents in $E \subseteq N$. 
 
-In most settings, $L(\cdot)$ is only observed over a small subset of $\mathbb{P}(N)$. For census and other spatial data, $L(\cdot)$ is only observed over spatial partitions of individual agents. Formally, let $D=\{D_1, D_2, \dots, D_J\}$ be a partition of $N$ such that $L(D_j)$ is observable for all $i=1,2,\dots,J$ spatial districts. While $L(\{i\})$ is unobserved, the economic outcome for each $i$ is indirectly observed through $i$'s membership in $D_j \in D$, for some $j$. The most common way to visualize $L(D_j)$ is with a choropleth map, which shows the geospatial partition of $N$ along with the value of $L(D_j)$ for each partition, typically represented on a color scale. For example, figure \ref{fig:chor} shows a choropleth map for Uganda, where each $D_j$ represents a census-defined subcounty and $L(D_j)$ is the aggregate nighttime-light luminosity of each subcounty.
+In most settings, $L(\cdot)$ is only observed over a small subset of $\mathbb{P}(N)$. For census and other spatial data, $L(\cdot)$ is observed over spatial partitions of individual agents. Formally, let $D=\{D_1, D_2, \dots, D_J\}$ be a partition of $N$ such that $L(D_j)$ is observable for all $i=1,2,\dots,J$ spatial districts. While $L(\{i\})$ is unobserved, the economic outcome for each $i$ is indirectly observed through $i$'s membership in $D_j \in D$, for some $j$. The most common way to visualize $L(D_j)$ is with a choropleth map, which shows the geospatial partition of $N$ along with the value of $L(D_j)$ for each partition, typically represented on a color scale. For example, panel B of figure \ref{fig:kampala} shows a choropleth map for Kampala, where each $D_j$ represents a census-defined subcounty and $L(D_j)$ is the aggregate nighttime-light luminosity of each subcounty.
 
 A decomposition of equation \ref{eq:theil} allows aggregate inequality to be described as:
 
@@ -106,9 +115,22 @@ Monthly nighttime-light activity is observed at the $500m\times 500m$ level sinc
   
 
 # Poverty
-- Urban vs rural
-- Lights vs per capita
-- lights vs other measures
+
+\begin{figure}[!ht]
+\centering
+\includegraphics{figures/headcount.png}
+\caption{Subcounty Per Capita Lights and Estimated Headcount Ratios}
+\label{fig:headcount}
+\end{figure}
+
+- population density vs headcount/lpc (urban vs rural?)
+  - bar plot (poor/not poor by density ventile)
+  - scatter lpc vs density
+- Pollution exposure
+  - District level vs pixel level inequality
+  - env kuznets
+
+\input{figures/tab_lights}
 
 # Pollution Exposure
 
