@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020/Arch Linux) (preloaded format=pdflatex 2020.7.19)  24 JUL 2020 23:47
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020/Arch Linux) (preloaded format=pdflatex 2020.7.19)  25 JUL 2020 00:27
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -879,12 +879,12 @@ e ignored
 <to be read again> 
                    \relax 
 l.45 \caption
-             {Subcounty Per Capita Lights and Estimated Headcount Ratios}pdfTeX
- warning (ext4): destination with the same identifier (name{figure.6}) has been
- already used, duplicate ignored
+             {Subcounty Per Capita Lights, Estimated Headcount Ratios, and P...
+pdfTeX warning (ext4): destination with the same identifier (name{figure.6}) ha
+s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.45 ...ita Lights and Estimated Headcount Ratios}
+l.45 ... Headcount Ratios, and Population Density}
                                                   ) [5
 
 
@@ -948,24 +948,24 @@ s been already used, duplicate ignored
                    \relax 
 l.37 ...ted Distribution of Luminosity by Ventile}
                                                   
-<figures/headcount.png, id=99, 658.6206pt x 517.4532pt>
+<figures/headcount.png, id=99, 794.97pt x 361.35pt>
 File: figures/headcount.png Graphic file (type png)
 <use figures/headcount.png>
 Package pdftex.def Info: figures/headcount.png  used on input line 44.
-(pdftex.def)             Requested size: 469.76448pt x 369.07611pt.
+(pdftex.def)             Requested size: 469.76819pt x 213.53099pt.
 pdfTeX warning (ext4): destination with the same identifier (name{figure.6}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.45 ...ita Lights and Estimated Headcount Ratios}
+l.45 ... Headcount Ratios, and Population Density}
                                                    [8 <./figures/theil.png (PNG
  copy)> <./figures/kuznets.png>]) [9 <./figures/ventiles.png (PNG copy)>] [10 <
-./figures/headcount.png>]
-Package atveryend Info: Empty hook `BeforeClearDocument' on input line 285.
-Package atveryend Info: Empty hook `AfterLastShipout' on input line 285.
+./figures/headcount.png (PNG copy)>]
+Package atveryend Info: Empty hook `BeforeClearDocument' on input line 283.
+Package atveryend Info: Empty hook `AfterLastShipout' on input line 283.
 (./main.aux)
-Package atveryend Info: Executing hook `AtVeryEndDocument' on input line 285.
-Package atveryend Info: Empty hook `AtEndAfterFileList' on input line 285.
+Package atveryend Info: Executing hook `AtVeryEndDocument' on input line 283.
+Package atveryend Info: Empty hook `AtEndAfterFileList' on input line 283.
 
 LaTeX Warning: There were undefined references.
 
@@ -996,9 +996,9 @@ pe1/matha6.pfb></usr/share/texmf-dist/fonts/type1/public/mathabx-type1/matha7.p
 fb></usr/share/texmf-dist/fonts/type1/public/mathabx-type1/matha8.pfb></usr/sha
 re/texmf-dist/fonts/type1/public/mathabx-type1/mathx10.pfb></usr/share/texmf-di
 st/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on main.pdf (10 pages, 5552521 bytes).
+Output written on main.pdf (10 pages, 5766227 bytes).
 PDF statistics:
- 195 PDF objects out of 1000 (max. 8388607)
+ 194 PDF objects out of 1000 (max. 8388607)
  153 compressed objects within 2 object streams
  42 named destinations out of 1000 (max. 500000)
  18463 words of extra memory for PDF output out of 20736 (max. 10000000)

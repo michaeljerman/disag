@@ -368,25 +368,42 @@ p.pov <- ggplot(df_pov) +
     xlab("Pixel Headcount Ratio") +
     ylab("Subcounty Aggregate Light per Capita (log)") + 
     theme_bw() +
-    theme(legend.position=c(.85, .85))
+    theme(legend.position=c(.8, .8)) +
+    ggtitle("A: Aggregate Light Per Capita and Headcount Ratios")
 ## p.pov
           
 df_pov_quant <- df_pov %>%
     ungroup() %>%
-    mutate(quantile = 0,
-           quantile = ifelse(dens < quantile(dens, .2), 1, quantile),
+    mutate(quantile = "0",
+           quantile = ifelse(dens < quantile(dens, .2), "0-0.2", quantile),
            quantile = ifelse(dens < quantile(dens, .4) &
-                           quantile(dens) > .2, 2, quantile),
+                           dens > quantile(dens, .2), "0.2-0.4", quantile),
            quantile = ifelse(dens < quantile(dens, .6) &
-                           quantile(dens) > .4, 3, quantile),
+                           dens > quantile(dens, .4), "0.4-0.6", quantile),
            quantile = ifelse(dens < quantile(dens, .8) &
-                           quantile(dens) > .6, 4, quantile),
-           quantile = ifelse(dens > quantile(dens, .8), 5, quantile)) %>%
+                           dens > quantile(dens, .6), "0.6-0.8", quantile),
+           quantile = ifelse(dens > quantile(dens, .8), "0.8-1",
+                             quantile)) %>%
     group_by(quantile) %>%
     summarize(pov_pop = sum(pov_pop),
-              pop = sum(id_pop))
+              nonpov = sum(id_pop)-pov_pop) %>%
+    gather(pov, pop, -quantile)
 
-## ggsave(filename="figures/headcount.png", p.pov)
+p.pov.bar <- ggplot(df_pov_quant) +
+    geom_bar(aes(x=quantile, y=pop, fill=pov),
+             stat="identity", position="fill", show.legend=F) +
+    xlab("Population density quantile") +
+    ylab("Percentage of population") +
+    ## scale_fill_discrete("", labels=c("Non poor", "Poor")) +
+    theme_bw() +
+    geom_label(data=data.frame(x=c(1,1), y=c(.15,.5),
+                               label=c("Poor", "Non poor")),
+               aes(x, y, label=label)) +
+    ggtitle("B: Headcount Ratio By Population Density")
+## p.pov.bar
+
+## ggsave(filename="figures/headcount.png", p.pov + p.pov.bar, height=5,
+##        width=11)
 
 df_othpov <- getValues(stack(est_stack,light,id_rast)) %>%
     as_tibble() %>%
@@ -419,3 +436,73 @@ stargazer(ltab, ltm, lsubs,
                    note = "$^{*}$p$<$0.1; $^{**}$p$<$0.05; $^{***}$p$<$0.01. All variables are in natural logs.") %>%
     star_tex_write(file="figures/tab_lights.tex")
 
+#### Pollution
+
+pol <- raster("data/big/gwr_pm25_2014.tif") %>%
+    crop(extent(est_stack)) %>%
+    resample(raster(est_stack,1), method="bilinear")
+
+df_pol <- getValues(stack(raster(est_stack, 1), light, pol, id_rast)) %>%
+    as_tibble() %>%
+    rename(pop=Population_rast,
+           light=viirs_uganda,
+           pol=gwr_pm25_2014,
+           id=layer) %>%
+    filter(!is.na(pop)) %>%
+    mutate(light = light - min(light) + .01)
+
+df_pol_mean  <- df_pol %>%
+    group_by(id) %>%
+    summarize(id_mean = mean(pol),
+              pop_mean = sum(pop*pol)/sum(pop))
+    
+    
+
+
+df_t_pol <- df_pol %>%
+    filter(pol > 1) %>%
+    mutate(LN = sum(pol),
+           LbarN = LN/sum(pop)) %>%    
+    group_by(id) %>%
+    mutate(LbarDj = sum(pol)/sum(pop),
+           LbarP = pol/pop,
+           logLPoverLD = log(LbarP/LbarDj),
+           LD = sum(pol),
+           Tp = (pol/LN)*logLPoverLD,
+           Td = (LD/LN)*log(LbarDj/LbarN),
+           Tp_uw = (pol/LD)*log(pol/LbarDj)) %>%
+    summarize(Tp = sum(Tp),
+              Td = Td[1],
+              Tp_uw = sum(Tp_uw),
+              pol = sum(pol))
+
+
+ug1 <- ug %>%
+    dplyr::select("id") %>%
+    left_join(df_t_pol) %>%
+    mutate(lTp = log(Tp),
+           area=as.numeric(st_area(ug)))
+
+pal1 <-  rev(brewer.pal(9, "YlOrRd"))
+p.theil.pol <- ggplot() +
+    geom_sf(data=ug1,
+          color="#586e75",
+          size=.2,
+          aes(fill=Tp_uw),
+          show.legend=T) + 
+    scale_fill_gradientn(colors=rev(pal1),
+                         na.value="white",
+                         values=c(0,1),
+                         name="") +
+    theme_map() +
+    theme(legend.direction="vertical",
+          legend.position=c(.05,.65)) +
+    ggtitle("B: Within Subcounty Theil Index")  
+p.theil.pol
+
+ggplot(df_pol, aes(x=log(light/pop), y=pol)) +
+    stat_summary_bin(shape="square", color="red", aes(fill="pol"), 
+                     size=3, fun='mean', bins=500, geom='point') +
+    geom_smooth(method="lm", formula=y ~ poly(x, 2))
+
+summary(felm(pol ~ poly(I(log(light/pop)), 2), data=df_pol))

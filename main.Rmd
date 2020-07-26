@@ -119,13 +119,10 @@ Monthly nighttime-light activity is observed at the $500m\times 500m$ level sinc
 \begin{figure}[!ht]
 \centering
 \includegraphics{figures/headcount.png}
-\caption{Subcounty Per Capita Lights and Estimated Headcount Ratios}
+\caption{Subcounty Per Capita Lights, Estimated Headcount Ratios, and Population Density}
 \label{fig:headcount}
 \end{figure}
 
-- population density vs headcount/lpc (urban vs rural?)
-  - bar plot (poor/not poor by density ventile)
-  - scatter lpc vs density
 - Pollution exposure
   - District level vs pixel level inequality
   - env kuznets
