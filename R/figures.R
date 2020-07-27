@@ -176,7 +176,7 @@ names(est_id)  <- c("pop", "light", "id")
 df_t_dist <- getValues(est_id) %>%
     as_tibble() %>%
     filter(!is.na(pop), pop>=1) %>%    
-    mutate(light = light - min(light),
+    mutate(light = light - min(light) + .01, 
            LN = sum(light),
            LbarN = LN/sum(pop)) %>%    
     group_by(id) %>%
@@ -190,17 +190,37 @@ df_t_dist <- getValues(est_id) %>%
     summarize(Tp = sum(Tp),
               Td = Td[1],
               Tp_uw = sum(Tp_uw),
-              light = sum(light))
+              light = sum(light),
+              lightpc = log(light/n()))
 
+T.t.between <- sum(df_t_dist$Td)
+T.t.within <- sum(df_t_dist$Tp)
 
-ug <- ug %>%
+ug2 <- ug %>%
     left_join(df_t_dist) %>%
     mutate(lTp = log(Tp),
            area=as.numeric(st_area(ug)))
 
 pal1 <-  rev(brewer.pal(9, "YlOrRd"))
+
+p.percap <- ggplot() +
+    geom_sf(data=ug2,
+          color="#586e75",
+          size=.2,
+          aes(fill=lightpc),
+          show.legend=T) + 
+    scale_fill_gradientn(colors=rev(pal1),
+                         na.value="white",
+                         values=c(0,1),
+                         name="") +
+    theme_map() +
+    theme(legend.direction="vertical",
+          legend.position=c(.05,.65)) +
+    ggtitle("Subcounty Average Light Per Capita (Log)")
+## p.percap
+
 p.theil <- ggplot() +
-    geom_sf(data=ug,
+    geom_sf(data=ug2,
           color="#586e75",
           size=.2,
           aes(fill=Tp_uw),
@@ -218,49 +238,65 @@ percap <- light/raster(est_stack, 1)
 
 lpc <- log(percap)
 
-p.percap <- ggR(lpc, geom_raster=T) +
-    geom_raster(interpolate=T) + 
-    scale_fill_gradientn(colors=rev(pal1),
-                         na.value="white",
-                         values=c(0,1)) +
-    geom_sf(data=ug,
-          color="#586e75",
-          size=.1,
-          fill=alpha("red", 0)) + 
-    theme_map() +
-    theme(legend.direction="vertical",
-          legend.position=c(.05,.65),
-          legend.title=element_blank()) +
-    ggtitle("A: Log Per Capita Luminosity Estimates")
+## p.percap <- ggR(lpc, geom_raster=T) +
+##     geom_raster(interpolate=T) + 
+##     scale_fill_gradientn(colors=rev(pal1),
+##                          na.value="white",
+##                          values=c(0,1)) +
+##     geom_sf(data=ug,
+##           color="#586e75",
+##           size=.1,
+##           fill=alpha("red", 0)) + 
+##     theme_map() +
+##     theme(legend.direction="vertical",
+##           legend.position=c(.05,.65),
+##           legend.title=element_blank()) +
+##     ggtitle("A: Log Per Capita Luminosity Estimates")
 
 ## p.percap + p.theil
 
 ## ggsave(filename="figures/theil.png", plot=(p.percap+p.theil),
 ##        width=9, height=5)
 
-p.k <- ggplot(ug) +
-    geom_point(aes(x=log(light/Population), y=lTp)) +
+lkuz <- lm(lTp ~ log(light/Population), data=ug2)
+b1kuz <- round(summary(lkuz)$coefficients,2)[2, 1:2]
+
+p.k <- ggplot(ug2, aes(x=log(light/Population), y=lTp)) +
+    geom_point() +
+    geom_smooth(method="lm") + 
     xlab("Per capita luminosity") +
     ylab("Log within-subcounty Theil index") +
     ggtitle("A: Luminosity Kuznets Curve") +
+    labs(caption = paste0("slope = ", b1kuz[1],
+                            " (", b1kuz[2], ")")) + 
     theme_bw()
+## p.k
 
 df_pix <- getValues(est_id) %>%
     as_tibble() %>%
     filter(!is.na(pop)) %>%    
     group_by(id) %>%
     summarize(pixels=n()) %>%
-    right_join(ug)
+    right_join(ug2)
+
+ldens <- lm(lTp ~ I(log(light/pixels)), data=df_pix)
+b1dens <- round(summary(ldens)$coefficients,2)[2, 1:2]
     
 p.dens  <- ggplot(df_pix ,aes(x=log(Population/pixels), y=lTp)) +
     geom_point() +
     xlab("Log population density") +
     ylab("Log within-subcounty Theil index") +
+    geom_smooth(method="lm") +
     ggtitle("B: Population Density and Inequality") +
+    labs(caption = paste0("slope = ", b1dens[1],
+                            " (", b1dens[2], ")")) + 
     theme_bw()
 
 ## ggsave(filename="figures/kuznets.png", (p.k + p.dens),
 ##        width=9, height=5)
+
+
+
 
 
 ## Ventiles
@@ -460,22 +496,23 @@ df_pol_mean  <- df_pol %>%
 
 
 df_t_pol <- df_pol %>%
-    filter(pol > 1) %>%
-    mutate(LN = sum(pol),
-           LbarN = LN/sum(pop)) %>%    
+    mutate(LN = sum(pol, na.rm=T),
+           LbarN = LN/sum(pop, na.rm=T)) %>%    
     group_by(id) %>%
-    mutate(LbarDj = sum(pol)/sum(pop),
+    mutate(LbarDj = sum(pol, na.rm=T)/sum(pop, na.rm=T),
            LbarP = pol/pop,
            logLPoverLD = log(LbarP/LbarDj),
-           LD = sum(pol),
+           LD = sum(pol, na.rm=T),
            Tp = (pol/LN)*logLPoverLD,
            Td = (LD/LN)*log(LbarDj/LbarN),
            Tp_uw = (pol/LD)*log(pol/LbarDj)) %>%
-    summarize(Tp = sum(Tp),
+    summarize(Tp = sum(Tp, na.rm=T),
               Td = Td[1],
-              Tp_uw = sum(Tp_uw),
-              pol = sum(pol))
+              Tp_uw = sum(Tp_uw, na.rm=T),
+              pol = mean(pol))
 
+T.pol.within <- sum(df_t_pol$Tp)
+T.pol.between <- sum(df_t_pol$Td)
 
 ug1 <- ug %>%
     dplyr::select("id") %>%
@@ -488,6 +525,22 @@ p.theil.pol <- ggplot() +
     geom_sf(data=ug1,
           color="#586e75",
           size=.2,
+          aes(fill=pol),
+          show.legend=T) + 
+    scale_fill_gradientn(colors=rev(pal1),
+                         na.value="white",
+                         values=c(0,1),
+                         name="") +
+    theme_map() +
+    theme(legend.direction="vertical",
+          legend.position=c(.05,.65)) +
+    ggtitle(expression("A: Mean Subcounty PM"[2.5]))  
+## p.theil.pol
+
+p.theil.pol1 <- ggplot() +
+    geom_sf(data=ug1,
+          color="#586e75",
+          size=.2,
           aes(fill=Tp_uw),
           show.legend=T) + 
     scale_fill_gradientn(colors=rev(pal1),
@@ -497,10 +550,22 @@ p.theil.pol <- ggplot() +
     theme_map() +
     theme(legend.direction="vertical",
           legend.position=c(.05,.65)) +
-    ggtitle("B: Within Subcounty Theil Index")  
-p.theil.pol
+    ggtitle(expression(paste("B: Within Subcounty ",
+                             PM[2.5],
+                             " Inequality", sep="")))
+## p.theil.pol1
 
-ggplot(df_pol, aes(x=log(light/pop), y=pol)) +
+## p.theil.pol + p.theil.pol1
+ggsave("figures/pol_theil.png", p.theil.pol + p.theil.pol1,
+       width=9, height=5)
+
+
+p.pol <- ggplot(df_pol, aes(x=log(light/pop), y=pol)) +
     stat_summary_bin(shape="square", color="red", aes(fill="pol"), 
-                     size=3, fun='mean', bins=100, geom='point') +
-    geom_smooth(method="lm", formula=y ~ poly(x, 2))
+                     size=3, fun='mean', bins=200, geom='point',
+                     show.legend=F) +
+    ylab(expression("Binned PM"[2.5])) +
+    xlab("Pixel luminosity per capita (log)") + 
+    theme_bw()
+
+ggsave("figures/pm25.png", p.pol, scale=.75)

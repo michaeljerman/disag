@@ -4,8 +4,10 @@ author: "Michael Jerman"
 date: \today
 output: pdf_document
 abstract: "Placeholder abstract"
+bibliography: bib.bib
 header-includes:
   - \usepackage{rotate}
+  - \usepackage{siunitx}  
   - \usepackage{mathabx}
   - \usepackage{amssymb}
   - \usepackage{threeparttable}
@@ -17,7 +19,9 @@ header-includes:
   - \BeforeBeginEnvironment{tabular}{\begin{singlespace}}
   - \AfterEndEnvironment{tabular}{\end{singlespace}}
   - \BeforeBeginEnvironment{threeparttable}{\begin{singlespace}}
-  - \AfterEndEnvironment{threeparttable}{\end{singlespace}}  
+  - \AfterEndEnvironment{threeparttable}{\end{singlespace}}
+  - \usepackage[neverdecrease]{paralist}
+  - \renewcommand{\hat}{\widehat}
 ---
 
 ```{r setup, include=FALSE}
@@ -35,9 +39,79 @@ dir <- "~/hd/disag"
 # Dasymetric Mapping
 
 # Algorithm 
+
+Geospatial disaggregation involves an allocation of an aggregate count statistic measured over a geographic region to constituent partitions within the region. In the case of satellite data, these partitions are the component pixels of a geographic region. Formally, denote $Y$ as the aggregate count statistic measured over some well-defined spatial region, such as a state, county, or census tract. The geographic region is composed of $K$ pixels, indexed $k=1,2,\dots, K$. Since the pixels partition the geographic space, the disaggregated contribution of each pixel $k$ to the aggregate count $Y$ is a fraction of the total count $\lambda_k Y$, with $\sum_{k=1}^K \lambda_k = 1$. The geospatial disaggregation problem can therefore be stated in terms of estimating the pixel level dasymetric weights $\lambda = (\lambda_1, \lambda_2, \dots, \lambda_K)$. 
+
+The vector $X_k$ contains remotely-sensed information about each pixel $k$. The relationship between pixel weights and the remotely sensed information is modeled as
+
+\begin{align}
+\lambda_k Y = f(X_k) + \varepsilon_k \label{eq:main}
+\end{align} 
+
+where $\varepsilon_i$ is a mean-zero disturbance. 
+
+\begin{figure}[!ht]
+\setstretch{2.5}
+\centering
+\fbox{
+\begin{minipage}[t]{.75\textwidth}
+\begin{enumerate}
+\setdefaultleftmargin{2cm}{}{}{}{}{}
+\item[Step 0.] Initialization: Randomly select weights $\widehat{\lambda}_k$ for each pixel $k$ $\left(\sum_{k=1}^{K} \widehat{\lambda}_k = 1 \right)$
+\item[Step 1.] Estimate $\widehat{\lambda}_kY = f(X_k)$ with a random forest. 
+\item[Step 2.] Predict pixel-level counts $\widehat{y}_k = \widehat{f}(X_k)$.
+\item[Step 3.] Create new weights $\widehat{\lambda}_k = \dfrac{\widehat{y}_k}{\sum_{i=1}^K \widehat{y}_i}$.
+\item[Step 4.] Repeat steps 1--3 until convergence.
+\end{enumerate}
+\end{minipage}
+}
+\caption{The Disaggregation Algorithm} 
+\label{fig:alg}
+\end{figure}
+
+The geospatial disaggregation problem requires joint estimation of $f$ and $\lambda$. I proceed using a two-step procedure, similar to an expectation-maximization (EM) algorithm. In the first step (the "maximization" step), $\widehat{f}(X_k)$ is estimated for a given $\widehat{\lambda}$. Next (the "expectation" step), the predicted pixel-level counts $\widehat{y_k} = \widehat{f}(X_k)$ are used to construct the predicted pixel-level weights $\widehat{\lambda}_k = \widehat{y}_k/\sum_{i=1}^K \widehat{y}_i$. The procedure is seeded using random weights $\lambda$, and repeated until convergence. 
+
+Each iteration of the algorithm produces two meaningful values. The estimated dasymetric weights $\widehat{\lambda}$ are used to construct the pixel-level dasymetric estimates $\hat{\lambda}_k Y$. These are estimates of the pixel-level counts of the aggregated statistic, and have the property $\sum_{k=1}^K \hat{\lambda}_k Y = Y$. That is, the aggregate prediction error is zero. Prediction error will therefore attenuate pixel-level prediction error within the spatial region in question, as the true pixel-level counts are a mean-preserving spread of the predicted counts.
+
+The second output of the algorithm is the raw estimate of the pixel-level disaggregation $\hat{y}_k = \hat{f}(X_k)$. While lacking the property of zero aggregate error, these values can be used for out-of-sample estimates of pixel-level counts. These estimates can be used for cross validation or to assess the overall performance of the disaggregation algorithm. 
+
+The function $f$ transforms the remotely-sensed data into a pixel-level disaggregated count. The two primary difficulties in estimating $f$ are variable selection and specification. In recent years, large quantities of satellite-derived data are available for most of the earth's surface. Traditional dasymetric methods using satellite data rely on intermediate models, such as land-cover classification. The outputs of these intermediate models are then used as inputs in parametric models of pixel-level counts.
+
+The parameterizations of the traditional dasymetric methods leave much to be desired. Intermediate data layers are generally constructed without regard for the outcome variable of interest. Binary land-cover classifications (grassland, developed, forest, etc) may be useful for disaggregating certain count variables like population or farming, they are not constructed with those outcomes in mind nor is it likely that they will be useful for disaggregating other socioeconomic count variables. Furthermore, there is little ex ante justification for preferring specific parameterizations of $f$. The commonly-used ordinary least squares, for instance, assumes a linear relationship between each element of $X_ki$ and the dasymetric weights $\lambda_k$.
+
+These problems are addressed by using a random forest to estimate $f(X_k)$. The random forest algorithm is nonparametric to the extent that it allows for high-level interaction between variables as well as an arbitrary degree of nonlinearity. Further, the random selection of variables at each partition node allows the $X_k$ variables with highest predictive power to drive results while simultaneously discouraging overfitting. The random forest therefore allows the researcher to remain agnostic regarding variable selection and parameterization. 
+
+I demonstrate the disaggregation algorithm using data from the 2014 census of Uganda. In addition to the typical counts of people and households, the Ugandan Bureau of Statistics records counts of a variety of socioeconomic statistics, including tabooda (kerosene lamp) usage, people who eat two or more meals per day, and subsistence farms. The smallest geographic area reported by the Bureau of Statistics is the subcounty. Shapefiles produced by the Bureau of Statistics are matched to the count data, resulting in 1,441 identified counties with an average area of 168km$^2$.
+
+\begin{table}[!ht]
+\centering
+\caption{Satellite Data Sources}
+\label{tab:sat}
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Data} & \textbf{Spacecraft} & \textbf{Spatial Resolution} & \textbf{Temporal Resolution} \\
+\hline
+& &&\\[-1em]
+0.43--\SI{0.45}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.45--\SI{0.51}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.53--\SI{0.59}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.64--\SI{0.67}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.85--\SI{0.88}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+1.57--\SI{1.65}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+2.11--\SI{2.29}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.52--\SI{0.90}{\micro\metre} reflectance & Landsat 8 & 15m & 16 days \\
+1.36--\SI{1.38}{\micro\metre} reflectance & Landsat 8 & 15m & 16 days \\
+10.60--\SI{11.19}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+11.50--\SI{12.51}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+Nighttime light luminosity & Suomi NPP & 500m & 1 month \\
+Elevation & Endeavour (STRM) & 30m & February, 2001 \\
+\hline
+\end{tabular}
+\end{table}
+
 - Example: Census Counts in Kampala, Uganda
 
-\begin{figure}
+\begin{figure}[!ht]
 \centering
 \includegraphics{./figures/est25.png}
 \caption{Population Disaggregation of Kampala, Uganda}
@@ -45,7 +119,7 @@ dir <- "~/hd/disag"
 \end{figure}
 
 
-\begin{figure}
+\begin{figure}[!ht]
 \centering
 \includegraphics{./figures/oos_scatter.png}
 \caption{Out of Sample Errors}
@@ -111,7 +185,7 @@ Monthly nighttime-light activity is observed at the $500m\times 500m$ level sinc
 \end{figure}
 
 - World Bank Headcount: 41.7% (2016), 2011 USD
-- within subcounty: .285278 (40.4%). Between districts: .4196191 (59.6%)
+- within subcounty: .2706 (39.3%). Between districts: .4177 (60.7%)
   
 
 # Poverty
@@ -126,6 +200,20 @@ Monthly nighttime-light activity is observed at the $500m\times 500m$ level sinc
 - Pollution exposure
   - District level vs pixel level inequality
   - env kuznets
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.75\textwidth]{figures/pm25.png}
+\caption{PM\textsubscript{2.5} Exposure by Per Capita Luminosity}
+\label{fig:pm25}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics{figures/pol_theil.png}
+\caption{Estimated Distribution of PM\textsubscript{2.5} Exposure}
+\label{fig:pol_theil}
+\end{figure}
 
 \input{figures/tab_lights}
 
