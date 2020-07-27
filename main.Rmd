@@ -81,7 +81,7 @@ The parameterizations of the traditional dasymetric methods leave much to be des
 
 These problems are addressed by using a random forest to estimate $f(X_k)$. The random forest algorithm is nonparametric to the extent that it allows for high-level interaction between variables as well as an arbitrary degree of nonlinearity. Further, the random selection of variables at each partition node allows the $X_k$ variables with highest predictive power to drive results while simultaneously discouraging overfitting. The random forest therefore allows the researcher to remain agnostic regarding variable selection and parameterization. 
 
-I demonstrate the disaggregation algorithm using data from the 2014 census of Uganda. In addition to the typical counts of people and households, the Ugandan Bureau of Statistics records counts of a variety of socioeconomic statistics, including tabooda (kerosene lamp) usage, people who eat two or more meals per day, and subsistence farms. The smallest geographic area reported by the Bureau of Statistics is the subcounty. Shapefiles produced by the Bureau of Statistics are matched to the count data, resulting in 1,441 identified counties with an average area of 168km$^2$.
+I demonstrate the disaggregation algorithm using data from the 2014 census of Uganda. In addition to the typical counts of people and households, the Ugandan Bureau of Statistics records counts of a variety of socioeconomic statistics, including tabooda (kerosene lamp) usage, people who eat two or more meals per day, and subsistence farms. The smallest geographic area reported by the Bureau of Statistics is the subcounty. Shapefiles produced by the Bureau of Statistics are matched to the count data, resulting in 1,441 identified subcounties with an average area of 168km$^2$.
 
 \begin{table}[!ht]
 \centering
@@ -104,7 +104,7 @@ I demonstrate the disaggregation algorithm using data from the 2014 census of Ug
 10.60--\SI{11.19}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
 11.50--\SI{12.51}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
 Nighttime light luminosity & Suomi NPP & 500m & 1 month \\
-Elevation & Endeavour (STRM) & 30m & February, 2001 \\
+Elevation & STS-99 & 30m & February, 2001 \\
 \hline
 \end{tabular}
 \end{table}
