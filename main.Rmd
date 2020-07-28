@@ -2,7 +2,9 @@
 title: "Geospatial Disaggregation of Economic and Demographic Data"
 author: "Michael Jerman"
 date: \today
-output: pdf_document
+output: 
+  pdf_document:
+    keep_tex: TRUE
 abstract: "Placeholder abstract"
 bibliography: bib.bib
 header-includes:
@@ -52,7 +54,7 @@ where $\varepsilon_i$ is a mean-zero disturbance.
 
 \begin{figure}[!ht]
 \setstretch{2.5}
-\centering
+\begin{center}
 \fbox{
 \begin{minipage}[t]{.75\textwidth}
 \begin{enumerate}
@@ -67,6 +69,7 @@ where $\varepsilon_i$ is a mean-zero disturbance.
 }
 \caption{The Disaggregation Algorithm} 
 \label{fig:alg}
+\end{center}
 \end{figure}
 
 The geospatial disaggregation problem requires joint estimation of $f$ and $\lambda$. I proceed using a two-step procedure, similar to an expectation-maximization (EM) algorithm. In the first step (the "maximization" step), $\widehat{f}(X_k)$ is estimated for a given $\widehat{\lambda}$. Next (the "expectation" step), the predicted pixel-level counts $\widehat{y_k} = \widehat{f}(X_k)$ are used to construct the predicted pixel-level weights $\widehat{\lambda}_k = \widehat{y}_k/\sum_{i=1}^K \widehat{y}_i$. The procedure is seeded using random weights $\lambda$, and repeated until convergence. 
@@ -83,15 +86,16 @@ These problems are addressed by using a random forest to estimate $f(X_k)$. The 
 
 I demonstrate the disaggregation algorithm using data from the 2014 census of Uganda. In addition to the typical counts of people and households, the Ugandan Bureau of Statistics records counts of a variety of socioeconomic statistics, including tabooda (kerosene lamp) usage, people who eat two or more meals per day, and subsistence farms. The smallest geographic area reported by the Bureau of Statistics is the subcounty. Shapefiles produced by the Bureau of Statistics are matched to the count data, resulting in 1,441 identified subcounties with an average area of 168km$^2$.
 
+
 \begin{table}[!ht]
-\centering
+\begin{center}
 \caption{Satellite Data Sources}
 \label{tab:sat}
 \begin{tabular}{|l|l|l|l|}
 \hline
 \textbf{Data} & \textbf{Spacecraft} & \textbf{Spatial Resolution} & \textbf{Temporal Resolution} \\
 \hline
-& &&\\[-1em]
+& & & \\[-1em]
 0.43--\SI{0.45}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
 0.45--\SI{0.51}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
 0.53--\SI{0.59}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
@@ -107,9 +111,17 @@ Nighttime light luminosity & Suomi NPP & 500m & 1 month \\
 Elevation & STS-99 & 30m & February, 2001 \\
 \hline
 \end{tabular}
+\end{center}
+
 \end{table}
 
-- Example: Census Counts in Kampala, Uganda
+
+Three sources of remotely sensed variables are included in $X$. The Landsat 8 spacecraft records a variety of spectral radiance wavelengths (see table \ref{tab:sat}) on a 16 day interval at a resolution of 15m or 30m. All images over the sample area (Uganda) for the year 2014 are combined using a "greenest-pixel" composite to create a single raster image. Nighttime light luminosity data is recorded by the Visible Infrared Imaging Radiometer Suite (VIIRS) onboard the Suomi NPP satellite. Monthly average luminosity is recorded at a 500m resolution. Annual averages for each pixel are calculated. Finally, elevation data is derived from the Shuttle Radar Topography Mission. 
+
+Each of the raster layers are resampled to a 500m resolution. $X_k$ for each 500m pixel $k$ contains information on the mean and variance of each raster layer within each pixel. All calculations are performed using the Google Earth Engine platform. The final pixel-level data matrix $X$ has 824,272 rows (pixels) and 28 columns (explanatory variables).
+
+The algorithm is initialized with a random disaggregation of subcounty counts. To prevent the algorithm from overfitting on the initial (or any other) random disaggregation, the algorithm for each subcounty is run jointly with each of the bordering subcounties. In other words, $\hat{f}(X_k)$ is estimated on a collection of neighboring subcounties, but the predicted $\hat{\lambda}$ is only tracked for the central subcounty. In addition to avoiding the problem of overfitting, this process also allows for the out-of-sample performance of the algorithm. At each iteration, a random forest is grown on the surrounding subcounties, excluding the central subcounty. The estimated random forests are then applied $X_k$ of  the hold-out subcounty, then aggregated and compared to the census counts. The deviation of the predicted counts in the hold-out subcounty to the true census counts should be minimal if the algorithm is accurate. 
+       
 
 \begin{figure}[!ht]
 \centering
@@ -117,6 +129,20 @@ Elevation & STS-99 & 30m & February, 2001 \\
 \caption{Population Disaggregation of Kampala, Uganda}
 \label{fig:kampala}
 \end{figure}
+
+
+Figure \ref{fig:kampala} demonstrates the disaggregation algorithm for the city of Kampala and the surrounding area. The top-left panel shows a sample the raw satellite data---specifically, the radiance associated with the spectral colors red, blue, and green as measured by Landsat 8. Built-up urban areas and sparsely populated green areas are plainly visible. The top right panel shows the raw census count data for the same region. The goal is to disaggregate the choropleth population counts in the top-right panel according to the spectral properties of the satellite data in the top-left panel.
+
+As described above, the algorithm is executed twice on each individual subcounty and its surrounding subcounties. The first execution includes the target subcounty and dasymetrically disasggregates the census population counts. The second execution of the algorithm excludes the target subcounty from the estimation procedure, then uses the estimated random forest grown on the surrounding subcounties to predict the pixel-level population in the target subcounty. The resulting estimation is not dasymetric in that aggregate population counts are not preserved, but the (log) error of the predicted populations can be used to assess the overall accuracy of the algorithm.
+
+        
+       
+
+       
+
+       
+
+       
 
 
 \begin{figure}[!ht]
@@ -224,3 +250,6 @@ Monthly nighttime-light activity is observed at the $500m\times 500m$ level sinc
 
 
 # References
+
+
+       

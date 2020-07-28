@@ -98,7 +98,7 @@ p.twomeals <- ggplot(df_err[df_err$twomeals < 9,],
                      size=3, fun='mean', bins=15, geom='point') +
     ## scale_x_continuous(limits=c(3,10), expand=c(0,0)) +
     ## scale_y_continuous(limits=c(3,10), expand=c(0,0)) +
-    xlab(label="Census Count of People with Greater than Two Meals per Day (log)") +
+    xlab(label="Census Count of People Consuming Two or more Meals per Day (log)") +
     ylab(label="Out of Sample Estimated Counts (log)") + 
     scale_fill_discrete(labels=c("OOS log error",
                                  "Binned OOS log error")) + 
@@ -111,7 +111,7 @@ p.twomeals <- ggplot(df_err[df_err$twomeals < 9,],
         )
     ) +
     theme_bw() +
-    ggtitle("Greater Than Two Meals per Day") +    
+    ggtitle("Two or More Meals per Day") +    
     theme(legend.title=element_blank(),
           legend.position="none")
 ## p.twomeals
@@ -145,7 +145,8 @@ p.subsfarm <- ggplot(df_err[df_err$subsfarm > 4.5,],
 
 p.oos <- (p.pop + p.tabooda) / (p.twomeals + p.subsfarm)
 
-## ggsave(filename="figures/oos_scatter.png", plot=p.oos, scale=1.3)
+ggsave(filename="figures/oos_scatter.png", plot=p.oos,
+       width=11, height=9.5)
 
 
 p.corr <- ggplot(df_err) +

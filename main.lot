@@ -1,0 +1,61 @@
+\begin{table}
+
+\begin{center}
+\caption{Satellite Data Sources}
+\label{tab:sat}
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Data} & \textbf{Spacecraft} & \textbf{Spatial Resolution} & \textbf{Temporal Resolution} \\
+\hline
+& & & \\[-1em]
+0.43--\SI{0.45}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.45--\SI{0.51}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.53--\SI{0.59}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.64--\SI{0.67}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.85--\SI{0.88}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+1.57--\SI{1.65}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+2.11--\SI{2.29}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.52--\SI{0.90}{\micro\metre} reflectance & Landsat 8 & 15m & 16 days \\
+1.36--\SI{1.38}{\micro\metre} reflectance & Landsat 8 & 15m & 16 days \\
+10.60--\SI{11.19}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+11.50--\SI{12.51}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+Nighttime light luminosity & Suomi NPP & 500m & 1 month \\
+Elevation & STS-99 & 30m & February, 2001 \\
+\hline
+\end{tabular}
+\end{center}
+
+
+\end{table}
+\begin{table}
+ \centering
+  \caption{Luminosity as a Pixel-Level Predictor of Other Census Counts}
+  \label{tab:lights}
+\begin{threeparttable}
+\begin{tabular}{@{\extracolsep{5pt}}lccc}
+\\[-1.8ex]\hline
+\hline \\[-1.8ex]
+ & \multicolumn{3}{c}{\textit{Dependent variable:}} \\
+\cline{2-4}
+\\[-1.8ex] & Tabooda & $>$ Two Meals & Subsistance Farms \\
+\\[-1.8ex] & (1) & (2) & (3)\\
+\hline \\[-1.8ex]
+ Luminosity & $-$0.339$^{***}$ & 0.326$^{***}$ & $-$0.430$^{***}$ \\
+  & (0.006) & (0.003) & (0.001) \\
+  & & & \\
+ Population & 1.561$^{***}$ & 0.731$^{***}$ & 0.978$^{***}$ \\
+  & (0.001) & (0.001) & (0.0003) \\
+  & & & \\
+\hline \\[-1.8ex]
+Observations & 818,937 & 818,937 & 818,937 \\
+R$^{2}$ & 0.664 & 0.652 & 0.925 \\
+\hline
+\hline \\[-1.8ex]
+\end{tabular}
+\begin{tablenotes}
+\footnotesize
+\item \textit{Notes:} $^{*}$p$<$0.1; $^{**}$p$<$0.05; $^{***}$p$<$0.01. All variables are in natural logs.
+\end{tablenotes}
+\end{threeparttable}
+
+\end{table}

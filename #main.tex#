@@ -1,0 +1,487 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{lmodern}
+\usepackage{amssymb,amsmath}
+\usepackage{ifxetex,ifluatex}
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\hypersetup{
+  pdftitle={Geospatial Disaggregation of Economic and Demographic Data},
+  pdfauthor={Michael Jerman},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+\urlstyle{same} % disable monospaced font for URLs
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{rotate}
+\usepackage{siunitx}
+\usepackage{mathabx}
+\usepackage{amssymb}
+\usepackage{threeparttable}
+\usepackage{setspace}
+\usepackage{dsfont}
+\doublespacing
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{tabular}{\begin{singlespace}}
+\AfterEndEnvironment{tabular}{\end{singlespace}}
+\BeforeBeginEnvironment{threeparttable}{\begin{singlespace}}
+\AfterEndEnvironment{threeparttable}{\end{singlespace}}
+\usepackage[neverdecrease]{paralist}
+\renewcommand{\hat}{\widehat}
+
+\title{Geospatial Disaggregation of Economic and Demographic Data}
+\author{Michael Jerman}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Placeholder abstract
+\end{abstract}
+
+\hypertarget{introduction}{%
+\section{Introduction}\label{introduction}}
+
+\hypertarget{dasymetric-mapping}{%
+\section{Dasymetric Mapping}\label{dasymetric-mapping}}
+
+\hypertarget{algorithm}{%
+\section{Algorithm}\label{algorithm}}
+
+Geospatial disaggregation involves an allocation of an aggregate count
+statistic measured over a geographic region to constituent partitions
+within the region. In the case of satellite data, these partitions are
+the component pixels of a geographic region. Formally, denote \(Y\) as
+the aggregate count statistic measured over some well-defined spatial
+region, such as a state, county, or census tract. The geographic region
+is composed of \(K\) pixels, indexed \(k=1,2,\dots, K\). Since the
+pixels partition the geographic space, the disaggregated contribution of
+each pixel \(k\) to the aggregate count \(Y\) is a fraction of the total
+count \(\lambda_k Y\), with \(\sum_{k=1}^K \lambda_k = 1\). The
+geospatial disaggregation problem can therefore be stated in terms of
+estimating the pixel level dasymetric weights
+\(\lambda = (\lambda_1, \lambda_2, \dots, \lambda_K)\).
+
+The vector \(X_k\) contains remotely-sensed information about each pixel
+\(k\). The relationship between pixel weights and the remotely sensed
+information is modeled as
+
+\begin{align}
+\lambda_k Y = f(X_k) + \varepsilon_k \label{eq:main}
+\end{align}
+
+where \(\varepsilon_i\) is a mean-zero disturbance.
+
+\begin{figure}[!t]
+\setstretch{2.5}
+\begin{center}
+\fbox{
+\begin{minipage}[t]{.75\textwidth}
+\begin{enumerate}
+\setdefaultleftmargin{2cm}{}{}{}{}{}
+\item[Step 0.] Initialization: Randomly select weights $\widehat{\lambda}_k$ for each pixel $k$ $\left(\sum_{k=1}^{K} \widehat{\lambda}_k = 1 \right)$
+\item[Step 1.] Estimate $\widehat{\lambda}_kY = f(X_k)$ with a random forest. 
+\item[Step 2.] Predict pixel-level counts $\widehat{y}_k = \widehat{f}(X_k)$.
+\item[Step 3.] Create new weights $\widehat{\lambda}_k = \dfrac{\widehat{y}_k}{\sum_{i=1}^K \widehat{y}_i}$.
+\item[Step 4.] Repeat steps 1--3 until convergence.
+\end{enumerate}
+\end{minipage}
+}
+\caption{The Disaggregation Algorithm} 
+\label{fig:alg}
+\end{center}
+\end{figure}
+
+The geospatial disaggregation problem requires joint estimation of \(f\)
+and \(\lambda\). I proceed using a two-step procedure, similar to an
+expectation-maximization (EM) algorithm. In the first step (the
+``maximization'' step), \(\widehat{f}(X_k)\) is estimated for a given
+\(\widehat{\lambda}\). Next (the ``expectation'' step), the predicted
+pixel-level counts \(\widehat{y_k} = \widehat{f}(X_k)\) are used to
+construct the predicted pixel-level weights
+\(\widehat{\lambda}_k = \widehat{y}_k/\sum_{i=1}^K \widehat{y}_i\). The
+procedure is seeded using random weights \(\lambda\), and repeated until
+convergence.
+
+Each iteration of the algorithm produces two meaningful values. The
+estimated dasymetric weights \(\widehat{\lambda}\) are used to construct
+the pixel-level dasymetric estimates \(\widehat{\lambda}_k Y\). These
+are estimates of the pixel-level counts of the aggregated statistic, and
+have the property \(\sum_{k=1}^K \widehat{\lambda}_k Y = Y\). That is,
+the aggregate prediction error is zero. Prediction error will therefore
+attenuate pixel-level prediction error within the spatial region in
+question, as the true pixel-level counts are a mean-preserving spread of
+the predicted counts.
+
+The second output of the algorithm is the raw estimate of the
+pixel-level disaggregation \(\widehat{y}_k = \widehat{f}(X_k)\). While
+lacking the property of zero aggregate error, these values can be used
+for out-of-sample estimates of pixel-level counts. These estimates can
+be used for cross validation or to assess the overall performance of the
+disaggregation algorithm.
+
+The function \(f\) transforms the remotely-sensed data into a
+pixel-level disaggregated count. The two primary difficulties in
+estimating \(f\) are variable selection and specification. In recent
+years, large quantities of satellite-derived data are available for most
+of the earth's surface. Traditional dasymetric methods using satellite
+data rely on intermediate models, such as land-cover classification. The
+outputs of these intermediate models are then used as inputs in
+parametric models of pixel-level counts.
+
+The parameterizations of the traditional dasymetric methods leave much
+to be desired. Intermediate data layers are generally constructed
+without regard for the outcome variable of interest. Binary land-cover
+classifications (grassland, developed, forest, etc) may be useful for
+disaggregating certain count variables like population or farming, they
+are not constructed with those outcomes in mind nor is it likely that
+they will be useful for disaggregating other socioeconomic count
+variables. Furthermore, there is little ex ante justification for
+preferring specific parameterizations of \(f\). The commonly-used
+ordinary least squares, for instance, assumes a linear relationship
+between each element of \(X_ki\) and the dasymetric weights
+\(\lambda_k\).
+
+These problems are addressed by using a random forest to estimate
+\(f(X_k)\). The random forest algorithm is nonparametric to the extent
+that it allows for high-level interaction between variables as well as
+an arbitrary degree of nonlinearity. Further, the random selection of
+variables at each partition node allows the \(X_k\) variables with
+highest predictive power to drive results while simultaneously
+discouraging overfitting. The random forest therefore allows the
+researcher to remain agnostic regarding variable selection and
+parameterization.
+
+I demonstrate the disaggregation algorithm using data from the 2014
+census of Uganda. In addition to the typical counts of people and
+households, the Ugandan Bureau of Statistics records counts of a variety
+of socioeconomic statistics, including tabooda (kerosene lamp) usage,
+people who eat two or more meals per day, and subsistence farms. The
+smallest geographic area reported by the Bureau of Statistics is the
+subcounty. Shapefiles produced by the Bureau of Statistics are matched
+to the count data, resulting in 1,441 identified subcounties with an
+average area of 168km\(^2\).
+
+\begin{table}[!t]
+\begin{center}
+\caption{Satellite Data Sources}
+\label{tab:sat}
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Data} & \textbf{Spacecraft} & \textbf{Spatial Resolution} & \textbf{Temporal Resolution} \\
+\hline
+& & & \\[-1em]
+0.43--\SI{0.45}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.45--\SI{0.51}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.53--\SI{0.59}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.64--\SI{0.67}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.85--\SI{0.88}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+1.57--\SI{1.65}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+2.11--\SI{2.29}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+0.52--\SI{0.90}{\micro\metre} reflectance & Landsat 8 & 15m & 16 days \\
+1.36--\SI{1.38}{\micro\metre} reflectance & Landsat 8 & 15m & 16 days \\
+10.60--\SI{11.19}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+11.50--\SI{12.51}{\micro\metre} reflectance & Landsat 8 & 30m & 16 days \\
+Nighttime light luminosity & Suomi NPP & 500m & 1 month \\
+Elevation & STS-99 & 30m & February, 2001 \\
+\hline
+\end{tabular}
+\end{center}
+
+\end{table}
+
+Three sources of remotely sensed variables are included in \(X\). The
+Landsat 8 spacecraft records a variety of spectral radiance wavelengths
+(see table \ref{tab:sat}) on a 16 day interval at a resolution of 15m or
+30m. All images over the sample area (Uganda) for the year 2014 are
+combined using a ``greenest-pixel'' composite to create a single raster
+image. Nighttime light luminosity data is recorded by the Visible
+Infrared Imaging Radiometer Suite (VIIRS) onboard the Suomi NPP
+satellite. Monthly average luminosity is recorded at a 500m resolution.
+Annual averages for each pixel are calculated. Finally, elevation data
+is derived from the Shuttle Radar Topography Mission.
+
+Each of the raster layers are resampled to a 500m resolution. \(X_k\)
+for each 500m pixel \(k\) contains information on the mean and variance
+of each raster layer within each pixel. All calculations are performed
+using the Google Earth Engine platform. The final pixel-level data
+matrix \(X\) has 824,272 rows (pixels) and 28 columns (explanatory
+variables).
+
+The algorithm is initialized with a random disaggregation of subcounty
+counts. To prevent the algorithm from overfitting on the initial (or any
+other) random disaggregation, the algorithm for each subcounty is run
+jointly with each of the bordering subcounties. In other words,
+\(\widehat{f}(X_k)\) is estimated on a collection of neighboring
+subcounties, but the predicted \(\widehat{\lambda}\) is only tracked for
+the central subcounty. In addition to avoiding the problem of
+overfitting, this process also allows for the out-of-sample performance
+of the algorithm. At each iteration, a random forest is grown on the
+surrounding subcounties, excluding the central subcounty. The estimated
+random forests are then applied \(X_k\) of the hold-out subcounty, then
+aggregated and compared to the census counts. The deviation of the
+predicted counts in the hold-out subcounty to the true census counts
+should be minimal if the algorithm is accurate.
+
+\begin{figure}[!t]
+\begin{center}
+\includegraphics{./figures/est25.png}
+\caption{Population Disaggregation of Kampala, Uganda}
+\label{fig:kampala}
+\end{center}
+\end{figure}
+
+Figure \ref{fig:kampala} demonstrates the disaggregation algorithm for
+the city of Kampala and the surrounding area. The top-left panel shows a
+sample the raw satellite data---specifically, the radiance associated
+with the spectral colors red, blue, and green as measured by Landsat 8.
+Built-up urban areas and sparsely populated green areas are plainly
+visible. The top right panel shows the raw census count data for the
+same region. The goal is to disaggregate the choropleth population
+counts in the top-right panel according to the spectral properties of
+the satellite data in the top-left panel.
+
+As described above, the algorithm is executed twice on each individual
+subcounty and its surrounding subcounties. The first execution includes
+the target subcounty and dasymetrically disasggregates the census
+population counts. The second execution of the algorithm excludes the
+target subcounty from the estimation procedure, then uses the estimated
+random forest grown on the surrounding subcounties to predict the
+pixel-level population in the target subcounty. The resulting estimation
+is not dasymetric in that aggregate population counts are not preserved,
+but the (log) error of the predicted populations can be used to assess
+the overall accuracy of the algorithm.
+
+The bottom-left panel of figure \ref{fig:kampala} records the squared log error for each subcounty in the Kampala region along with the mean squared error for the region. The algorithm converges rapidly as both the mean and the most extreme out-of-sample errors decrease considerably after 25 iterations.
+
+The bottom-right panel of figure \ref{fig:kampala} shows the resulting dasymetric population disaggregation after 25 iterations. The disaggregated counts match closely with the pattern of development that is observable in the (approximately) true color image in the top-left panel. Furthermore, the lack of substantial cross-border discontinuities in estimated population is strong evidence that the algorithm is not overfitting, since each subcounty is estimated independently of the others.
+
+\begin{figure}[!t]
+\centering
+\includegraphics{./figures/oos_scatter.png}
+\caption{Out of Sample Errors}
+\label{fig:oos}
+\end{figure}
+
+The non-parametric nature of the disaggregation algorithm allows the method to be applied to any count statistic. I demonstrate this flexibility by disaggregating census counts of population, tabooda (kerosene lamp) usage, population consuming two or more meals per day, and subsistence farms. Each count is disaggregated for all observed subcounties in Uganda.
+
+Figure \ref{fig:oos} 
+
+\hypertarget{Inequality}{%
+\section{Inequality}\label{inequality}}
+
+Researchers interested in the distribution of economic activity are
+highly constrained by the availability of economic data, particularly in
+the developing world.
+
+Denote the set of \(n\) economic agents within a geographic area of
+interest as \(N=\{1,2,\dots,n\}\). The function
+\(L:\mathbb{P}(N) \rightarrow \mathbb{R}\) maps assigns an economic
+outcome to any subset of economic agents in \(N\), such as income,
+wealth, or employment (\(\mathbb{P}(N)\) is the power set of \(N\)). If
+economic outcomes are observable for each individual agent---\(L(E)\) is
+known for all \(E\subset \mathbb{P}(N)\)---then inequality can be
+calculated in a straightforward manner. For instance, Theil's \(T\)
+index can be calculated as
+
+\begin{align}
+T = \sum_{i = 1}^n \dfrac{L(\{i\})}{L(N)} \ln\left( \dfrac{L(\{i\})}{\bar{L}(N)} \right), \label{eq:theil}
+\end{align}
+
+where \(\bar{L}(E) = L(E)/|E|\) is the average economic outcome across
+all agents in \(E \subseteq N\).
+
+In most settings, \(L(\cdot)\) is only observed over a small subset of
+\(\mathbb{P}(N)\). For census and other spatial data, \(L(\cdot)\) is
+observed over spatial partitions of individual agents. Formally, let
+\(D=\{D_1, D_2, \dots, D_J\}\) be a partition of \(N\) such that
+\(L(D_j)\) is observable for all \(i=1,2,\dots,J\) spatial districts.
+While \(L(\{i\})\) is unobserved, the economic outcome for each \(i\) is
+indirectly observed through \(i\)'s membership in \(D_j \in D\), for
+some \(j\). The most common way to visualize \(L(D_j)\) is with a
+choropleth map, which shows the geospatial partition of \(N\) along with
+the value of \(L(D_j)\) for each partition, typically represented on a
+color scale. For example, panel B of figure \ref{fig:kampala} shows a
+choropleth map for Kampala, where each \(D_j\) represents a
+census-defined subcounty and \(L(D_j)\) is the aggregate nighttime-light
+luminosity of each subcounty.
+
+A decomposition of equation \ref{eq:theil} allows aggregate inequality
+to be described as:
+
+\begin{align}
+T &= \sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln \left(\dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) + \sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} T_j   \label{eq:decompose} \\
+T_j &= \sum_{i \in D_j} \dfrac{L(\{i\})}{L(D_j)} \ln\left( \dfrac{L(\{i\})}{\bar{L}(D_j)} \right), \label{eq:withindistrict}
+\end{align}
+
+The first term on in equation \ref{eq:decompose} is between-district
+inequality, which can be calculated directly from choropleth values.
+However, overall inequality is also a function of the unobserved second
+term, which captures within-district inequality. Inequality calculations
+based only on between-district inequality can dramatically
+understate---or even overstate---the true level of inequality by
+omitting within-district inequality (equation \ref{eq:withindistrict}).
+
+Dasymetric disaggregation of the choropleth using the previously
+described algorithm can provide information about the previously
+unobserved within-district inequality of nighttime light luminosity.
+Each district \(D_j\) is partitioned by its component pixels. Denote
+this partition \(P^j = \{P^j_1, P^j_2, \dots, P^j_K\}\), and note that
+\(\bigcup_{j=1}^{|D|} P^j\) partitions \(N\). Equation \ref{eq:theil}
+can therefore be further decomposed:
+
+\begin{align}
+T &= \sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) + 
+\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) +
+\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} T_p \label{eq:theilpixel}\\
+T_p &= \sum_{i \in P} \dfrac{L(\{i\})}{L(P)} \ln\left( \dfrac{L(\{i\})}{\bar{L}(P)} \right) \label{eq:withinpixel}
+\end{align}
+
+The first term of equation \ref{eq:theilpixel} is the within-district,
+between-pixel inequality. The second term is the previously described
+between-district inequality. The last term is the unobserved
+within-pixel inequality. In essence, the unobserved ``residual''
+component of equation \ref{eq:decompose} is decomposed into the
+observable between-pixel inequality term and an unobserved residual
+(equation \ref{eq:withinpixel}). Note that the unobserved residual
+approaches zero as \(|P|\rightarrow 1\) for all
+\(P\in \bigcup_{j=1}^{|D|}\) (each individual \(i\) is uniquely
+observed), or as \(L(\{i\}) \rightarrow \bar{L}(P)\) for each
+\(i \in P\) (marginal light output is the same for each agent within a
+pixel). In other words, unobserved residual inequality approaches zero
+as the pixel size gets smaller.
+
+Monthly nighttime-light activity is observed at the \(500m\times 500m\)
+level since 2012 by the Visible Infrared Imaging Radiometer Suite
+(VIIRS) onboard the Suomi National Polar-Orbiting Partnership
+spacecraft. The average luminosity for 2014 is calculated for each pixel
+then combined with the 2014 Ugandan census population data,
+algorithmically disaggregated to the same resolution as the VIIRS data.
+The result is a \(500m\)-resolution estimate of per-capita nighttime
+light luminosity for the entire country of Uganda.
+
+\begin{figure}[!t]
+\centering
+\includegraphics{figures/theil.png}
+\caption{Per Capita Luminosity and Within Subdistrict Inequality Estimates}
+\label{fig:theil}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics{figures/kuznets.png}
+\caption{Estimated Relationship Between Luminosity, Density, and Inequality}
+\label{fig:kuznets}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics{figures/ventiles.png}
+\caption{Estimated Distribution of Luminosity by Ventile}
+\label{fig:ventiles}
+\end{figure}
+
+\begin{itemize}
+\tightlist
+\item
+  World Bank Headcount: 41.7\% (2016), 2011 USD
+\item
+  within subcounty: .2706 (39.3\%). Between districts: .4177 (60.7\%)
+\end{itemize}
+
+\hypertarget{poverty}{%
+\section{Poverty}\label{poverty}}
+
+\begin{figure}[!t]
+\centering
+\includegraphics{figures/headcount.png}
+\caption{Subcounty Per Capita Lights, Estimated Headcount Ratios, and Population Density}
+\label{fig:headcount}
+\end{figure}
+
+\begin{itemize}
+\tightlist
+\item
+  Pollution exposure
+
+  \begin{itemize}
+  \tightlist
+  \item
+    District level vs pixel level inequality
+  \item
+    env kuznets
+  \end{itemize}
+\end{itemize}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=.75\textwidth]{figures/pm25.png}
+\caption{PM\textsubscript{2.5} Exposure by Per Capita Luminosity}
+\label{fig:pm25}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics{figures/pol_theil.png}
+\caption{Estimated Distribution of PM\textsubscript{2.5} Exposure}
+\label{fig:pol_theil}
+\end{figure}
+
+\input{figures/tab_lights}
+
+\hypertarget{pollution-exposure}{%
+\section{Pollution Exposure}\label{pollution-exposure}}
+
+\hypertarget{conclusion}{%
+\section{Conclusion}\label{conclusion}}
+
+\hypertarget{references}{%
+\section{References}\label{references}}
+
+\end{document}

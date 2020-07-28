@@ -1,0 +1,86 @@
+\begin{figure}
+
+\setstretch{2.5}
+\begin{center}
+\fbox{
+\begin{minipage}[t]{.75\textwidth}
+\begin{enumerate}
+\setdefaultleftmargin{2cm}{}{}{}{}{}
+\item[Step 0.] Initialization: Randomly select weights $\widehat{\lambda}_k$ for each pixel $k$ $\left(\sum_{k=1}^{K} \widehat{\lambda}_k = 1 \right)$
+\item[Step 1.] Estimate $\widehat{\lambda}_kY = f(X_k)$ with a random forest.
+\item[Step 2.] Predict pixel-level counts $\widehat{y}_k = \widehat{f}(X_k)$.
+\item[Step 3.] Create new weights $\widehat{\lambda}_k = \dfrac{\widehat{y}_k}{\sum_{i=1}^K \widehat{y}_i}$.
+\item[Step 4.] Repeat steps 1--3 until convergence.
+\end{enumerate}
+\end{minipage}
+}
+\caption{The Disaggregation Algorithm}
+\label{fig:alg}
+\end{center}
+
+\end{figure}
+\begin{figure}
+
+\begin{center}
+\includegraphics{./figures/est25.png}
+\caption{Population Disaggregation of Kampala, Uganda}
+\label{fig:kampala}
+\end{center}
+
+\end{figure}
+\begin{figure}
+
+\centering
+\includegraphics{./figures/oos_scatter.png}
+\caption{Out of Sample Errors}
+\label{fig:oos}
+
+\end{figure}
+\begin{figure}
+
+\centering
+\includegraphics{figures/theil.png}
+\caption{Per Capita Luminosity and Within Subdistrict Inequality Estimates}
+\label{fig:theil}
+
+\end{figure}
+\begin{figure}
+
+\centering
+\includegraphics{figures/kuznets.png}
+\caption{Estimated Relationship Between Luminosity, Density, and Inequality}
+\label{fig:kuznets}
+
+\end{figure}
+\begin{figure}
+
+\centering
+\includegraphics{figures/ventiles.png}
+\caption{Estimated Distribution of Luminosity by Ventile}
+\label{fig:ventiles}
+
+\end{figure}
+\begin{figure}
+
+\centering
+\includegraphics{figures/headcount.png}
+\caption{Subcounty Per Capita Lights, Estimated Headcount Ratios, and Population Density}
+\label{fig:headcount}
+
+\end{figure}
+\begin{figure}
+
+\centering
+\includegraphics[width=.75\textwidth]{figures/pm25.png}
+\caption{PM\textsubscript{2.5} Exposure by Per Capita Luminosity}
+\label{fig:pm25}
+
+\end{figure}
+\begin{figure}
+
+\centering
+\includegraphics{figures/pol_theil.png}
+\caption{Estimated Distribution of PM\textsubscript{2.5} Exposure}
+\label{fig:pol_theil}
+
+\end{figure}

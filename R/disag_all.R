@@ -166,3 +166,80 @@ ggplot(df_mse, aes(x=pop, y=pred)) +
 ##                          pop = unlist(lapply(twomeals_mse_list,
 ##                                              function(x) x[2]))) %>%
 ##     mutate(err = pred - pop)
+
+library(pwt9)
+data(pwt9.1)
+
+df <- pwt9.1 %>%
+    filter(!is.na(rgdpna), year %in% c(1967, 2017)) %>%
+    group_by(country) %>%
+    filter(n() == 2) %>%
+    mutate(g = log(rgdpna) - log(lag(rgdpna)),
+           n = log(pop) - log(lag(pop)),
+           gdp_1967 = rgdpna[year == 1967],
+           gdp_2017 = rgdpna[year == 2017],
+           invest_1967 = rdana[year==1967] - rconna[year==1967],
+           iovery_1967 = invest_1967/gdp_1967,
+           s = 1 - csh_c[year==1967] - csh_g[year==1967],
+           k_1967 = rkna[year==1967],
+           k_2017 = rkna[year==2017],
+           pop_2017 = emp[year==2017],
+           pop_1967 = emp[year==1967]) %>%
+    filter(!is.na(g))
+
+p4 <- ggplot(df, aes(x=log(k_2017/pop_2017),
+               y=log(gdp_2017/pop_2017), label=country)) +
+    geom_text() +
+    xlab("Capital per worker") +
+    ylab("Income per worker") +
+    labs(title="Income and Capital, 2017", subtitle="Source: PWT 9.1") +
+    geom_smooth(method="lm") + 
+    theme_bw()
+ggsave("~/Downloads/capital.png", p4)
+
+p1 <- ggplot(df) +
+    geom_text(aes(x=log(gdp_1967), y=g, label=country)) +
+    scale_x_continuous(limits=c(4.5, 16)) +
+    geom_smooth(method="lm", aes(x=log(gdp_1967), y=g)) +
+    xlab("GDP 1967") +
+    ylab("GDP Growth, 1967-2017") + 
+    theme_bw()
+
+p2 <- ggplot(df) +
+    geom_text(aes(x=n, y=g, label=country)) +
+    ## scale_x_continuous(limits=c(4.5, 15.5)) +
+    geom_smooth(method="lm", aes(x=n, y=g)) +
+    xlab("Population Growth, 1967-2017") +
+    ylab("GDP Growth, 1967-2017") + 
+    theme_bw()
+
+p3 <- ggplot(df) +
+    geom_text(aes(x=iovery_1967, y=g, label=country)) +
+    ## scale_x_continuous(limits=c(4.5, 15.5)) +
+    geom_smooth(method="lm", aes(x=s, y=g)) +
+    xlab("Investment Share of GDP, 1967") +
+    ylab("GDP Growth, 1967-2017") + 
+    theme_bw()
+
+ggsave("~/Downloads/poor.png", p1)
+ggsave("~/Downloads/pop.png", p2)
+ggsave("~/Downloads/invest.png", p3)
+
+summary(lm(g ~ I(log(gdp_1967)) + n + s, data=df))
+
+df1 <- pwt9.1 %>%
+    filter(!is.na(rgdpna),
+           year == 1960 | year == 1990 | year == 2017) %>%
+    group_by(country) %>%
+    filter(n() == 3) %>%
+    mutate(g = log(rgdpna/pop) - log(lag(rgdpna)/lag(pop))) %>%
+    filter(!is.na(g)) %>%
+    spread(year, g) %>%
+    rename(g1990 = "1990", g2017 = "2017") %>%
+    dplyr::select(g1990, g2017) %>%
+    summarize(g1990 = g1990[1],
+              g2017 = g2017[2]) %>%
+    filter(!is.na(g1990))
+
+ggplot(df1, aes(x=g1990, y=g2017, label=country)) + geom_text() +
+    geom_smooth(method="lm") + theme_bw()    
