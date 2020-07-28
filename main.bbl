@@ -1,0 +1,76 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.1 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nyt/global//global/global}
+    \entry{henderson2012}{article}{}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=1236e5f38bcb88483d0fa7419f61e73d}{%
+           family={Henderson},
+           familyi={H\bibinitperiod},
+           given={J.\bibnamedelimi Vernon},
+           giveni={J\bibinitperiod\bibinitdelim V\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=acda91dac77106c338b7df7f51eebb52}{%
+           family={Storeygard},
+           familyi={S\bibinitperiod},
+           given={Adam},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=f50e81634a8bede26e13b8343c2ab466}{%
+           family={Weil},
+           familyi={W\bibinitperiod},
+           given={David\bibnamedelima N.},
+           giveni={D\bibinitperiod\bibinitdelim N\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{66942d6b752bc4b60f8d288c0d1ac5cd}
+      \strng{fullhash}{66942d6b752bc4b60f8d288c0d1ac5cd}
+      \strng{bibnamehash}{66942d6b752bc4b60f8d288c0d1ac5cd}
+      \strng{authorbibnamehash}{66942d6b752bc4b60f8d288c0d1ac5cd}
+      \strng{authornamehash}{66942d6b752bc4b60f8d288c0d1ac5cd}
+      \strng{authorfullhash}{66942d6b752bc4b60f8d288c0d1ac5cd}
+      \field{sortinit}{H}
+      \field{sortinithash}{6db6145dae8dc9e1271a8d556090b50a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{American Economic Review}
+      \field{month}{4}
+      \field{number}{2}
+      \field{title}{Measuring Economic Growth from Outer Space}
+      \field{volume}{102}
+      \field{year}{2012}
+      \field{pages}{994\bibrangedash 1028}
+      \range{pages}{35}
+      \verb{doi}
+      \verb 10.1257/aer.102.2.994
+      \endverb
+      \verb{urlraw}
+      \verb https://www.aeaweb.org/articles?id=10.1257/aer.102.2.994
+      \endverb
+      \verb{url}
+      \verb https://www.aeaweb.org/articles?id=10.1257/aer.102.2.994
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

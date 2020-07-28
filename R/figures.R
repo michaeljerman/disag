@@ -217,7 +217,7 @@ p.percap <- ggplot() +
     theme_map() +
     theme(legend.direction="vertical",
           legend.position=c(.05,.65)) +
-    ggtitle("Subcounty Average Light Per Capita (Log)")
+    ggtitle("A: Subcounty Average Light Per Capita (Log)")
 ## p.percap
 
 p.theil <- ggplot() +

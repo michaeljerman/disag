@@ -79,6 +79,18 @@
 \author{Michael Jerman}
 \date{\today}
 
+
+\usepackage[
+    backend=biber,
+    style=authoryear-icomp,
+    sortlocale=de_DE,
+    natbib=true,
+    url=false, 
+    doi=true,
+    eprint=false
+]{biblatex}
+\addbibresource{bib.bib}
+
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -309,24 +321,27 @@ The bottom-right panel of figure \ref{fig:kampala} shows the resulting dasymetri
 \label{fig:oos}
 \end{figure}
 
-The non-parametric nature of the disaggregation algorithm allows the method to be applied to any count statistic. I demonstrate this flexibility by disaggregating census counts of population, tabooda (kerosene lamp) usage, population consuming two or more meals per day, and subsistence farms.
+The non-parametric nature of the disaggregation algorithm allows the method to be applied to any count statistic. I demonstrate this flexibility by disaggregating census counts of population, tabooda (kerosene lamp) usage, population consuming two or more meals per day, and subsistence farms. Each count is disaggregated for all observed subcounties in Uganda.
+
+Figure \ref{fig:oos} shows the out-of-sample error for each subcounty, for all observed Ugandan subcounties. The 45\textdegree dashed line represents zero prediction error. The bulk of the out-of-sample errors are clustered around the 45\textdegree line, and none of the variables indicate systematic out-of-sample error across any part of the subcounty distribution. Further, the distribution of out-of-sample errors is similar for each of the four variables, indicating that the algorithm performs similarly for each of the four count statistics. 
 
 \hypertarget{Inequality}{%
 \section{Inequality}\label{inequality}}
 
 Researchers interested in the distribution of economic activity are
 highly constrained by the availability of economic data, particularly in
-the developing world.
+the developing world. In recent years it has become common to utilize nighttime light luminosity data to estimate economic activity in data-poor environments. While the relationship between nighttime light luminosity and economic activity is well established at the national level \citep{henderson2012}, comparatively little is known about the relationship between luminosity and local economic conditions. Additionally, current methods do not distinguish between economic activity reflecting productivity and economic activity reflected population. If an increase in light activity is observed over a given region, it is generally unknown whether the increase reflects an increase in wages or simply an increase in population. In terms of welfare, changes in light activity are ambiguous.
+
+A common approach to addressing this problem is to aggregate luminosity data to a known geospatial unit, such as those demarcated by a census. But this aggregation procedure may mask changes in economic activity that occur within the geospatial unit. In this section I describe how the dasymetric disaggregation procedure described in the previous section can be combined with nighttime light luminosity data to create high-resolution estimates of per capita economic activity.
 
 Denote the set of \(n\) economic agents within a geographic area of
 interest as \(N=\{1,2,\dots,n\}\). The function
-\(L:\mathbb{P}(N) \rightarrow \mathbb{R}\) maps assigns an economic
-outcome to any subset of economic agents in \(N\), such as income,
-wealth, or employment (\(\mathbb{P}(N)\) is the power set of \(N\)). If
+\(L:\mathbb{P}(N) \rightarrow \mathbb{R}\) maps an economic
+outcome to any subset of economic agents in \(N\), such as income or subsistence farms. (\(\mathbb{P}(N)\) is the power set of \(N\)). If
 economic outcomes are observable for each individual agent---\(L(E)\) is
 known for all \(E\subset \mathbb{P}(N)\)---then inequality can be
 calculated in a straightforward manner. For instance, Theil's \(T\)
-index can be calculated as
+index is defined as:
 
 \begin{align}
 T = \sum_{i = 1}^n \dfrac{L(\{i\})}{L(N)} \ln\left( \dfrac{L(\{i\})}{\bar{L}(N)} \right), \label{eq:theil}
@@ -345,10 +360,8 @@ indirectly observed through \(i\)'s membership in \(D_j \in D\), for
 some \(j\). The most common way to visualize \(L(D_j)\) is with a
 choropleth map, which shows the geospatial partition of \(N\) along with
 the value of \(L(D_j)\) for each partition, typically represented on a
-color scale. For example, panel B of figure \ref{fig:kampala} shows a
-choropleth map for Kampala, where each \(D_j\) represents a
-census-defined subcounty and \(L(D_j)\) is the aggregate nighttime-light
-luminosity of each subcounty.
+color scale. For example, panel A of figure \ref{fig:theil} shows a choropleth map for Uganda, where each \(D_j\) represents a
+census-defined subcounty and \(L(D_j)\) is the aggregate nighttime light luminosity.
 
 A decomposition of equation \ref{eq:theil} allows aggregate inequality
 to be described as:
@@ -366,10 +379,9 @@ based only on between-district inequality can dramatically
 understate---or even overstate---the true level of inequality by
 omitting within-district inequality (equation \ref{eq:withindistrict}).
 
-Dasymetric disaggregation of the choropleth using the previously
-described algorithm can provide information about the previously
+Dasymetric disaggregation of the choropleth using the algorithm described above can provide information about the previously
 unobserved within-district inequality of nighttime light luminosity.
-Each district \(D_j\) is partitioned by its component pixels. Denote
+First, partition each district \(D_j\) by its component pixels. Denote
 this partition \(P^j = \{P^j_1, P^j_2, \dots, P^j_K\}\), and note that
 \(\bigcup_{j=1}^{|D|} P^j\) partitions \(N\). Equation \ref{eq:theil}
 can therefore be further decomposed:
@@ -388,21 +400,12 @@ within-pixel inequality. In essence, the unobserved ``residual''
 component of equation \ref{eq:decompose} is decomposed into the
 observable between-pixel inequality term and an unobserved residual
 (equation \ref{eq:withinpixel}). Note that the unobserved residual
-approaches zero as \(|P|\rightarrow 1\) for all
+approaches zero as \(|P|\rightarrow 1\) for each
 \(P\in \bigcup_{j=1}^{|D|}\) (each individual \(i\) is uniquely
 observed), or as \(L(\{i\}) \rightarrow \bar{L}(P)\) for each
 \(i \in P\) (marginal light output is the same for each agent within a
 pixel). In other words, unobserved residual inequality approaches zero
-as the pixel size gets smaller.
-
-Monthly nighttime-light activity is observed at the \(500m\times 500m\)
-level since 2012 by the Visible Infrared Imaging Radiometer Suite
-(VIIRS) onboard the Suomi National Polar-Orbiting Partnership
-spacecraft. The average luminosity for 2014 is calculated for each pixel
-then combined with the 2014 Ugandan census population data,
-algorithmically disaggregated to the same resolution as the VIIRS data.
-The result is a \(500m\)-resolution estimate of per-capita nighttime
-light luminosity for the entire country of Uganda.
+as the pixel resolution increases. 
 
 \begin{figure}[!t]
 \centering
@@ -411,6 +414,32 @@ light luminosity for the entire country of Uganda.
 \label{fig:theil}
 \end{figure}
 
+Monthly nighttime-light activity is observed at the 500m
+resolution since 2012 by the Visible Infrared Imaging Radiometer Suite
+(VIIRS) onboard the Suomi National Polar-Orbiting Partnership
+spacecraft. The average luminosity for 2014 is calculated for each pixel
+then combined with the 2014 Ugandan census population data,
+algorithmically disaggregated to the same resolution as the VIIRS data.
+The result is a 500m-resolution estimate of per-capita nighttime
+light luminosity for the entire country of Uganda. The subcounty level aggregate luminosity is displayed in panel A of figure \ref{fig:theil}.
+
+
+
+
+
+Defining $L(\cdot)$ as VIIRS luminosity allows for direct calculation of the observed components of Theil's $T$ in equation \ref{eq:theilpixel}. Specifically,
+
+\begin{align*}
+\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) &= 0.2706 \\ 
+\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) &= 0.4177
+\end{align*}
+
+Of the total observed inequality, 39.3\% is caused by (previously unobserved) within subcounty inequality, while 60.7\% is due to between subcounty inequality.
+
+Visual representation of between-subcounty and within-subcounty inequality is displayed in figure \ref{fig:theil}. Panel A shows the average per capita light per subcounty, $\ln(\bar{L}(D_j))$. A large degree of inequality is apparent, primarily in the form of small, urban subcounties with high average luminosity and large, rural subcounties with low average luminosity.
+
+Panel B of figure \ref{fig:theil} shows the within-subcounty, between-pixel inequality, $\ln\left( \frac{\bar{L}(D_j)}{\bar{L}(N)} \right)$. In comparison to panel A, within-subcounty inequality is more evenly distributed across subcounties. The stylized fact that emerges from figure \ref{fig:theil} is that between-subcounty inequality is driven by the urban-rural divide, whereas within-subcounty inequality is a nationwide phenomena.
+
 \begin{figure}[!t]
 \centering
 \includegraphics{figures/kuznets.png}
@@ -418,12 +447,23 @@ light luminosity for the entire country of Uganda.
 \label{fig:kuznets}
 \end{figure}
 
+Figure \ref{fig:kuznets} further investigates the distribution of within-subcounty inequality. Panel A shows the subcounty Kuznets curve---within-subcounty inequality plotted against the average per-capita luminosity. There is a strong positive relationship between average economic activity and inequality suggests that Uganda is on the upward-sloping portion of the Kuznets curve. Regional economic development is unevenly distributed within subcounties.
+
+Panel B plots subcounty inequality against population density (average population per inhabited pixel). The relationship is negative---subcounties with greater population density tend to have lower between-pixel inequality. However, caution is required when interpreting this result. Subcounty boundaries are non-random with respect to population density. Specifically, urban subcounties tend to have a smaller geographic area and contain more people. In terms of Theil's $T$, the unobserved within-pixel inequality (equation \ref{eq:withinpixel}) is likely to be higher in more dense subcounties. So while between-pixel inequality decreases in population density, the relationship between population density on overall inequality is ambiguous. 
+
 \begin{figure}[!t]
 \centering
 \includegraphics{figures/ventiles.png}
 \caption{Estimated Distribution of Luminosity by Ventile}
 \label{fig:ventiles}
 \end{figure}
+
+The pixel-level estimates of per-capita luminosity allow for an analysis of the geographic distribution of economic activity. Figure \ref{fig:ventiles} shows the location of each quintile of the per capita luminosity distribution within Uganda. Broad spatial patterns emerge from the data. First, the 20\% of all Ugandans located in the lowest-luminosity pixels are centrally located, mainly around Lake Kyoga and the south-eastern portion of the country between Lake Victoria and Kenyan border. Few of the poorest 20\% are located in high-density urban pixels. While possibly reflecting the urban wage premium, it is also possible that within-pixel populations of urban poor are unobserved at the pixel level. This latter possibility will be taken up again in the next section.
+
+The most widely dispersed quintile is the top 20\% (panel E of figure \ref{fig:ventiles}). In addition to Kampala and other urban areas the most luminous 20\% are heavily represented in rural areas near national parks, perhaps indicating a high return to tourism in those areas.
+
+Urbanization patterns are also evident. Nearly all of the pixels in Kampala are reserved for the top 20\%. Pixels in the fourth quintile (60\%-80\%) are observed in the area immediately surrounding Kampala. Each step backward through the distribution pushes the pixels further away from the city center in an almost concentric manner. Regional economic status and the urban wage premium are more or less monotonic in the distance from the urban center. 
+
 
 \begin{itemize}
 \tightlist
@@ -442,6 +482,8 @@ light luminosity for the entire country of Uganda.
 \caption{Subcounty Per Capita Lights, Estimated Headcount Ratios, and Population Density}
 \label{fig:headcount}
 \end{figure}
+
+\input{figures/tab_lights}
 
 \begin{itemize}
 \tightlist
@@ -471,15 +513,13 @@ light luminosity for the entire country of Uganda.
 \label{fig:pol_theil}
 \end{figure}
 
-\input{figures/tab_lights}
 
-\hypertarget{pollution-exposure}{%
-\section{Pollution Exposure}\label{pollution-exposure}}
 
-\hypertarget{conclusion}{%
-\section{Conclusion}\label{conclusion}}
+\section{Pollution Exposure}\label{pollution-exposure}
 
-\hypertarget{references}{%
-\section{References}\label{references}}
+\section{Conclusion}\label{conclusion}
+
+
+\printbibliography
 
 \end{document}
