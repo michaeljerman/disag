@@ -19,6 +19,284 @@
 
 \refsection{0}
   \datalist[entry]{nyt/global//global/global}
+    \entry{anderson2014}{article}{}
+      \name{author}{4}{}{%
+        {{un=0,uniquepart=base,hash=c76f4040bd6e2ade5fb0c72d5ec867ec}{%
+           family={Anderson},
+           familyi={A\bibinitperiod},
+           given={Weston},
+           giveni={W\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=416a651ef67c64b618eedcda47c58089}{%
+           family={Guikema},
+           familyi={G\bibinitperiod},
+           given={Seth},
+           giveni={S\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=770b44c1f02cac0e1dd6b00ca8d13a9a}{%
+           family={Zaitchik},
+           familyi={Z\bibinitperiod},
+           given={Ben},
+           giveni={B\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=8425213695ef917b876c10607da597fc}{%
+           family={Pan},
+           familyi={P\bibinitperiod},
+           given={William},
+           giveni={W\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \strng{namehash}{070c014ffe92d8452ea8be6d5159c802}
+      \strng{fullhash}{04ac6c2c6a209742d40666f04367b2d1}
+      \strng{bibnamehash}{070c014ffe92d8452ea8be6d5159c802}
+      \strng{authorbibnamehash}{070c014ffe92d8452ea8be6d5159c802}
+      \strng{authornamehash}{070c014ffe92d8452ea8be6d5159c802}
+      \strng{authorfullhash}{04ac6c2c6a209742d40666f04367b2d1}
+      \field{sortinit}{A}
+      \field{sortinithash}{a3dcedd53b04d1adfd5ac303ecd5e6fa}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{shorttitle}
+      \field{abstract}{Obtaining accurate small area estimates of population is essential for policy and health planning but is often difficult in countries with limited data. In lieu of available population data, small area estimate models draw information from previous time periods or from similar areas. This study focuses on model-based methods for estimating population when no direct samples are available in the area of interest. To explore the efficacy of tree-based models for estimating population density, we compare six different model structures including Random Forest and Bayesian Additive Regression Trees. Results demonstrate that without information from prior time periods, non-parametric tree-based models produced more accurate predictions than did conventional regression methods. Improving estimates of population density in non-sampled areas is important for regions with incomplete census data and has implications for economic, health and development policies.}
+      \field{issn}{1932-6203}
+      \field{journaltitle}{PLOS ONE}
+      \field{month}{7}
+      \field{number}{7}
+      \field{shorttitle}{Methods for {Estimating} {Population} {Density} in {Data}-{Limited} {Areas}}
+      \field{title}{Methods for {Estimating} {Population} {Density} in {Data}-{Limited} {Areas}: {Evaluating} {Regression} and {Tree}-{Based} {Models} in {Peru}}
+      \field{urlday}{21}
+      \field{urlmonth}{2}
+      \field{urlyear}{2020}
+      \field{volume}{9}
+      \field{year}{2014}
+      \field{urldateera}{ce}
+      \field{pages}{e100037}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1371/journal.pone.0100037
+      \endverb
+      \verb{urlraw}
+      \verb https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0100037
+      \endverb
+      \verb{url}
+      \verb https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0100037
+      \endverb
+      \keyw{Census,Decision trees,Land use,ML,Peru,Population density,Rivers,Roads,Satellite,Transportation}
+    \endentry
+    \entry{asher2017}{article}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=7813324c9cd697f79486ffdea6873757}{%
+           family={Asher},
+           familyi={A\bibinitperiod},
+           given={Sam},
+           giveni={S\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=6f6ac544bb11aff8137e62a73185f646}{%
+           family={Novosad},
+           familyi={N\bibinitperiod},
+           given={Paul},
+           giveni={P\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \strng{namehash}{0c9d6fd0befbe9dd55f532d18d08cd10}
+      \strng{fullhash}{0c9d6fd0befbe9dd55f532d18d08cd10}
+      \strng{bibnamehash}{0c9d6fd0befbe9dd55f532d18d08cd10}
+      \strng{authorbibnamehash}{0c9d6fd0befbe9dd55f532d18d08cd10}
+      \strng{authornamehash}{0c9d6fd0befbe9dd55f532d18d08cd10}
+      \strng{authorfullhash}{0c9d6fd0befbe9dd55f532d18d08cd10}
+      \field{sortinit}{A}
+      \field{sortinithash}{a3dcedd53b04d1adfd5ac303ecd5e6fa}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{shorttitle}
+      \field{abstract}{Political favoritism affects the allocation of government resources, but is it consequential for growth? Using a close election regression discontinuity design and data from India, we measure the local economic impact of being represented by a politician in the ruling party. Favoritism leads to higher private sector employment, higher share prices of firms, and increased output as measured by night lights; the three effects are similar and economically substantive. Finally, we present evidence that politicians influence firms primarily through control over the implementation of regulation.}
+      \field{issn}{1945-7782}
+      \field{journaltitle}{American Economic Journal: Applied Economics}
+      \field{month}{1}
+      \field{number}{1}
+      \field{shorttitle}{Politics and {Local} {Economic} {Growth}}
+      \field{title}{Politics and {Local} {Economic} {Growth}: {Evidence} from {India}}
+      \field{urlday}{21}
+      \field{urlmonth}{2}
+      \field{urlyear}{2020}
+      \field{volume}{9}
+      \field{year}{2017}
+      \field{urldateera}{ce}
+      \field{pages}{229\bibrangedash 273}
+      \range{pages}{45}
+      \verb{doi}
+      \verb 10.1257/app.20150512
+      \endverb
+      \verb{urlraw}
+      \verb https://www.aeaweb.org/articles?id=10.1257/app.20150512
+      \endverb
+      \verb{url}
+      \verb https://www.aeaweb.org/articles?id=10.1257/app.20150512
+      \endverb
+      \keyw{Housing,India,Infrastructure,Institutions and Growth,Regional Economic Activity: Growth,Development,Environmental Issues,and Changes,Institutional Arrangements,Economic Development: Urban,Rural,Regional,and Transportation Analysis,Political Processes: Rent-Seeking,Lobbying,Elections,Legislatures,and Voting Behavior,Economics of Regulation,Formal and Informal Sectors,Shadow Economy}
+    \endentry
+    \entry{azar2013}{article}{}
+      \name{author}{4}{}{%
+        {{un=0,uniquepart=base,hash=dff9567b62dbd2a6c8988f557d74a8bc}{%
+           family={Azar},
+           familyi={A\bibinitperiod},
+           given={Derek},
+           giveni={D\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=b39140e22882530abcfc16c666c4b00e}{%
+           family={Engstrom},
+           familyi={E\bibinitperiod},
+           given={Ryan},
+           giveni={R\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=a3b3a4b012f64944b4d8e0ac022e0c1e}{%
+           family={Graesser},
+           familyi={G\bibinitperiod},
+           given={Jordan},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=b8a4dc6028afbd29808ace85df4c1635}{%
+           family={Comenetz},
+           familyi={C\bibinitperiod},
+           given={Joshua},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \strng{namehash}{b2365eeed3fffe59e90d47a3ebb4586b}
+      \strng{fullhash}{8fc237979b783ffc8e10ef97b7d5a234}
+      \strng{bibnamehash}{b2365eeed3fffe59e90d47a3ebb4586b}
+      \strng{authorbibnamehash}{b2365eeed3fffe59e90d47a3ebb4586b}
+      \strng{authornamehash}{b2365eeed3fffe59e90d47a3ebb4586b}
+      \strng{authorfullhash}{8fc237979b783ffc8e10ef97b7d5a234}
+      \field{sortinit}{A}
+      \field{sortinithash}{a3dcedd53b04d1adfd5ac303ecd5e6fa}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{A gridded population dataset was produced for Pakistan by developing an algorithm that distributed population either on the basis of per-pixel built-up area fraction or the per-pixel value of a weighted population likelihood layer. Per-pixel built-up area fraction was calculated using a classification and regression trees (CART) methodology integrating high- and medium-resolution satellite imagery. The likelihood layer was produced by weighting different geospatial layers according to their effect on the likelihood of population being found in the particular pixel. The geospatial layers integrated into the likelihood layer were: 1) proximity to remotely sensed built-up pixels, 2) density of settlement points in a fixed kernel, 3) slope, 4) elevation, and 5) heterogeneity of landcover types found within a search radius. The method for weighting these layers varied according to settlement patterns found in the provinces of Pakistan. Differences in zonal population estimates generated from the 100-meter gridded population layer resulting from this study, Oak Ridge National Laboratory's LandScan (2002), and CIESIN's Gridded Population of the World and Global Rural Urban Mapping Project (GPW and GRUMP) are examined. Population estimates for small areas produced using this paper's method were found to differ from census counts to a lesser degree than those produced using LandScan, GPW, or GRUMP. The root mean square error (RMSE) for small area population estimates for this method, LandScan, GPW, and GRUMP were 31,089, 48,001, 100,260, and 72,071, respectively.}
+      \field{issn}{0034-4257}
+      \field{journaltitle}{Remote Sensing of Environment}
+      \field{month}{3}
+      \field{title}{Generation of fine-scale population layers using multi-resolution satellite imagery and geospatial data}
+      \field{urlday}{21}
+      \field{urlmonth}{2}
+      \field{urlyear}{2020}
+      \field{volume}{130}
+      \field{year}{2013}
+      \field{urldateera}{ce}
+      \field{pages}{219\bibrangedash 232}
+      \range{pages}{14}
+      \verb{doi}
+      \verb 10.1016/j.rse.2012.11.022
+      \endverb
+      \verb{urlraw}
+      \verb http://www.sciencedirect.com/science/article/pii/S0034425712004543
+      \endverb
+      \verb{url}
+      \verb http://www.sciencedirect.com/science/article/pii/S0034425712004543
+      \endverb
+      \keyw{Built-up area,CART,Dasymetric,Pakistan,Population distribution,Satellite}
+    \endentry
+    \entry{breiman2001}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=132b7100417675d55d5d4d8b244f7a34}{%
+           family={Breiman},
+           familyi={B\bibinitperiod},
+           given={Leo},
+           giveni={L\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{132b7100417675d55d5d4d8b244f7a34}
+      \strng{fullhash}{132b7100417675d55d5d4d8b244f7a34}
+      \strng{bibnamehash}{132b7100417675d55d5d4d8b244f7a34}
+      \strng{authorbibnamehash}{132b7100417675d55d5d4d8b244f7a34}
+      \strng{authornamehash}{132b7100417675d55d5d4d8b244f7a34}
+      \strng{authorfullhash}{132b7100417675d55d5d4d8b244f7a34}
+      \field{sortinit}{B}
+      \field{sortinithash}{8de16967003c7207dae369d874f1456e}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Machine learning}
+      \field{number}{1}
+      \field{title}{Random forests}
+      \field{volume}{45}
+      \field{year}{2001}
+      \field{pages}{5\bibrangedash 32}
+      \range{pages}{28}
+    \endentry
+    \entry{donaldson2016}{article}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=ebaa25e63560bd4b55d707322b3b0128}{%
+           family={Donaldson},
+           familyi={D\bibinitperiod},
+           given={Dave},
+           giveni={D\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=acda91dac77106c338b7df7f51eebb52}{%
+           family={Storeygard},
+           familyi={S\bibinitperiod},
+           given={Adam},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \strng{namehash}{c64260a58ed3c8679b1148e763a8187f}
+      \strng{fullhash}{c64260a58ed3c8679b1148e763a8187f}
+      \strng{bibnamehash}{c64260a58ed3c8679b1148e763a8187f}
+      \strng{authorbibnamehash}{c64260a58ed3c8679b1148e763a8187f}
+      \strng{authornamehash}{c64260a58ed3c8679b1148e763a8187f}
+      \strng{authorfullhash}{c64260a58ed3c8679b1148e763a8187f}
+      \field{sortinit}{D}
+      \field{sortinithash}{c438b3d5d027251ba63f5ed538d98af5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{shorttitle}
+      \field{abstract}{The past decade or so has seen a dramatic change in the way that economists can learn by watching our planet from above. A revolution has taken place in remote sensing and allied fields such as computer science, engineering, and geography. Petabytes of satellite imagery have become publicly accessible at increasing resolution, many algorithms for extracting meaningful social science information from these images are now routine, and modern cloud-based processing power allows these algorithms to be run at global scale. This paper seeks to introduce economists to the science of remotely sensed data, and to give a flavor of how this new source of data has been used by economists so far and what might be done in the future.}
+      \field{issn}{0895-3309}
+      \field{journaltitle}{Journal of Economic Perspectives}
+      \field{month}{11}
+      \field{number}{4}
+      \field{shorttitle}{The {View} from {Above}}
+      \field{title}{The {View} from {Above}: {Applications} of {Satellite} {Data} in {Economics}}
+      \field{urlday}{21}
+      \field{urlmonth}{2}
+      \field{urlyear}{2020}
+      \field{volume}{30}
+      \field{year}{2016}
+      \field{urldateera}{ce}
+      \field{pages}{171\bibrangedash 198}
+      \range{pages}{28}
+      \verb{doi}
+      \verb 10.1257/jep.30.4.171
+      \endverb
+      \verb{urlraw}
+      \verb https://www.aeaweb.org/articles?id=10.1257/jep.30.4.171
+      \endverb
+      \verb{url}
+      \verb https://www.aeaweb.org/articles?id=10.1257/jep.30.4.171
+      \endverb
+      \keyw{Computer Programs: General,General Economics: General,Data Collection and Data Estimation Methodology,Satellite}
+    \endentry
     \entry{pm25}{article}{}
       \name{author}{9}{}{%
         {{un=0,uniquepart=base,hash=152fc09a78df4dd49260d6c0d9d47a8b}{%
@@ -95,6 +373,146 @@
       \field{title}{Global Annual PM2.5 Grids from MODIS, MISR and SeaWiFS Aerosol Optical Depth (AOD) with GWR, 1998-2016}
       \field{year}{2018}
     \endentry
+    \entry{gaughan2013}{article}{}
+      \name{author}{5}{}{%
+        {{un=0,uniquepart=base,hash=5a97185894d9f8e416201b0b78033e95}{%
+           family={Gaughan},
+           familyi={G\bibinitperiod},
+           given={Andrea\bibnamedelima E.},
+           giveni={A\bibinitperiod\bibinitdelim E\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=6c7687996ebd01431b603489220dbda3}{%
+           family={Stevens},
+           familyi={S\bibinitperiod},
+           given={Forrest\bibnamedelima R.},
+           giveni={F\bibinitperiod\bibinitdelim R\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=1196a5dd158830f4ddcfd217a6a64d41}{%
+           family={Linard},
+           familyi={L\bibinitperiod},
+           given={Catherine},
+           giveni={C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=fb4cc1f117e7c0850d4ef1603d12030f}{%
+           family={Jia},
+           familyi={J\bibinitperiod},
+           given={Peng},
+           giveni={P\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=74438a101caea6ec34867c145dc30811}{%
+           family={Tatem},
+           familyi={T\bibinitperiod},
+           given={Andrew\bibnamedelima J.},
+           giveni={A\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \strng{namehash}{e5d7d3c24c3b0e9dbbcaafe699b40776}
+      \strng{fullhash}{e6c93bcb54be161a10d88b2127378b6c}
+      \strng{bibnamehash}{e5d7d3c24c3b0e9dbbcaafe699b40776}
+      \strng{authorbibnamehash}{e5d7d3c24c3b0e9dbbcaafe699b40776}
+      \strng{authornamehash}{e5d7d3c24c3b0e9dbbcaafe699b40776}
+      \strng{authorfullhash}{e6c93bcb54be161a10d88b2127378b6c}
+      \field{sortinit}{G}
+      \field{sortinithash}{62eb2aa29549e4fdbd3cb154ec5711cb}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{Spatially accurate, contemporary data on human population distributions are vitally important to many applied and theoretical researchers. The Southeast Asia region has undergone rapid urbanization and population growth over the past decade, yet existing spatial population distribution datasets covering the region are based principally on population count data from censuses circa 2000, with often insufficient spatial resolution or input data to map settlements precisely. Here we outline approaches to construct a database of GIS-linked circa 2010 census data and methods used to construct fine-scale (∼100 meters spatial resolution) population distribution datasets for each country in the Southeast Asia region. Landsat-derived settlement maps and land cover information were combined with ancillary datasets on infrastructure to model population distributions for 2010 and 2015. These products were compared with those from two other methods used to construct commonly used global population datasets. Results indicate mapping accuracies are consistently higher when incorporating land cover and settlement information into the AsiaPop modelling process. Using existing data, it is possible to produce detailed, contemporary and easily updatable population distribution datasets for Southeast Asia. The 2010 and 2015 datasets produced are freely available as a product of the AsiaPop Project and can be downloaded from: www.asiapop.org.}
+      \field{issn}{1932-6203}
+      \field{journaltitle}{PLOS ONE}
+      \field{month}{2}
+      \field{number}{2}
+      \field{title}{High {Resolution} {Population} {Distribution} {Maps} for {Southeast} {Asia} in 2010 and 2015}
+      \field{urlday}{21}
+      \field{urlmonth}{2}
+      \field{urlyear}{2020}
+      \field{volume}{8}
+      \field{year}{2013}
+      \field{urldateera}{ce}
+      \field{pages}{e55882}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1371/journal.pone.0055882
+      \endverb
+      \verb{urlraw}
+      \verb https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0055882
+      \endverb
+      \verb{url}
+      \verb https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0055882
+      \endverb
+      \keyw{Asia,Cambodia,Census,Environmental health,Population density,Satellite,Statistical data,Urban areas,Vietnam}
+    \endentry
+    \entry{henderson2018}{article}{}
+      \name{author}{4}{ul=2}{%
+        {{un=0,uniquepart=base,hash=1236e5f38bcb88483d0fa7419f61e73d}{%
+           family={Henderson},
+           familyi={H\bibinitperiod},
+           given={J.\bibnamedelimi Vernon},
+           giveni={J\bibinitperiod\bibinitdelim V\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=8758656d10008e3de37c387113337ec6}{%
+           family={Squires},
+           familyi={S\bibinitperiod},
+           given={Tim},
+           giveni={T\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=acda91dac77106c338b7df7f51eebb52}{%
+           family={Storeygard},
+           familyi={S\bibinitperiod},
+           given={Adam},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=a5dcc746372e8fd2601429de26968e63}{%
+           family={Weil},
+           familyi={W\bibinitperiod},
+           given={David},
+           giveni={D\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \strng{namehash}{7664d56027b6741f1d58e81c92856c72}
+      \strng{fullhash}{eb9b4fa4daf362ae189608062dbe3aba}
+      \strng{bibnamehash}{7664d56027b6741f1d58e81c92856c72}
+      \strng{authorbibnamehash}{7664d56027b6741f1d58e81c92856c72}
+      \strng{authornamehash}{7664d56027b6741f1d58e81c92856c72}
+      \strng{authorfullhash}{eb9b4fa4daf362ae189608062dbe3aba}
+      \field{sortinit}{H}
+      \field{sortinithash}{6db6145dae8dc9e1271a8d556090b50a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{shorttitle}
+      \field{abstract}{Abstract. We explore the role of natural characteristics in determining the worldwide spatial distribution of economic activity, as proxied by lights at night,}
+      \field{issn}{0033-5533}
+      \field{journaltitle}{The Quarterly Journal of Economics}
+      \field{month}{2}
+      \field{number}{1}
+      \field{shorttitle}{The {Global} {Distribution} of {Economic} {Activity}}
+      \field{title}{The {Global} {Distribution} of {Economic} {Activity}: {Nature}, {History}, and the {Role} of {Trade}}
+      \field{urlday}{19}
+      \field{urlmonth}{4}
+      \field{urlyear}{2019}
+      \field{volume}{133}
+      \field{year}{2018}
+      \field{urldateera}{ce}
+      \field{pages}{357\bibrangedash 406}
+      \range{pages}{50}
+      \verb{doi}
+      \verb 10.1093/qje/qjx030
+      \endverb
+      \verb{urlraw}
+      \verb https://academic.oup.com/qje/article/133/1/357/4110418
+      \endverb
+      \verb{url}
+      \verb https://academic.oup.com/qje/article/133/1/357/4110418
+      \endverb
+    \endentry
     \entry{henderson2012}{article}{}
       \name{author}{3}{}{%
         {{un=0,uniquepart=base,hash=1236e5f38bcb88483d0fa7419f61e73d}{%
@@ -145,6 +563,163 @@
       \verb{url}
       \verb https://www.aeaweb.org/articles?id=10.1257/aer.102.2.994
       \endverb
+    \endentry
+    \entry{li2005}{article}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=def9b3cdd61b1130499193a432b18fc4}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Guiying},
+           giveni={G\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=bc5159048456dc2ae036653de13bb338}{%
+           family={Weng},
+           familyi={W\bibinitperiod},
+           given={Qihao},
+           giveni={Q\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{25cfdf776b32553bb37d6a0b38c109f3}
+      \strng{fullhash}{25cfdf776b32553bb37d6a0b38c109f3}
+      \strng{bibnamehash}{25cfdf776b32553bb37d6a0b38c109f3}
+      \strng{authorbibnamehash}{25cfdf776b32553bb37d6a0b38c109f3}
+      \strng{authornamehash}{25cfdf776b32553bb37d6a0b38c109f3}
+      \strng{authorfullhash}{25cfdf776b32553bb37d6a0b38c109f3}
+      \field{sortinit}{L}
+      \field{sortinithash}{dad3efd0836470093a7b4a7bb756eb8c}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{Remote sensing techniques have been previously used in urban analysis, settlement detection, and population estimation. This research explores the potentials of integration of Landsat ETM + data with census data for estimation of population density in City of Indianapolis, Indiana. Spectral signatures, principal components, vegetation indices, fraction images, textures, and temperature were used as predictive indicators. Correlation analysis was used to explore the relationships between remote sensing variables and population, and stepwise regression analysis was then used to develop models for estimating population quantities. Two sampling schemes (non-stratified versus stratified sampling) were compared. It was found that the integration of textures, temperatures, and spectral responses substantially improved the accuracy of estimation. Stratification of the population into three categories of low-, medium-, and high-densities and development of different models for individual population density category provided better estimation results than a non-stratified scheme. The total population for City of Indianapolis was estimated to be 832,792 in 2000 yielding an accuracy of 96.8 percent.}
+      \field{journaltitle}{Photogrammetric Engineering \& Remote Sensing}
+      \field{month}{8}
+      \field{title}{Using {Landsat} {ETM} + {Imagery} to {Measure} {Population} {Density} in {Indianapolis}, {Indiana}, {USA}}
+      \field{volume}{71}
+      \field{year}{2005}
+      \field{pages}{947\bibrangedash 958}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.14358/PERS.71.8.947
+      \endverb
+      \keyw{Satellite}
+    \endentry
+    \entry{mennis2009}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=00a5e46bba2f6a83f78b024ec9f7e0ed}{%
+           family={Mennis},
+           familyi={M\bibinitperiod},
+           given={Jeremy},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \strng{namehash}{00a5e46bba2f6a83f78b024ec9f7e0ed}
+      \strng{fullhash}{00a5e46bba2f6a83f78b024ec9f7e0ed}
+      \strng{bibnamehash}{00a5e46bba2f6a83f78b024ec9f7e0ed}
+      \strng{authorbibnamehash}{00a5e46bba2f6a83f78b024ec9f7e0ed}
+      \strng{authornamehash}{00a5e46bba2f6a83f78b024ec9f7e0ed}
+      \strng{authorfullhash}{00a5e46bba2f6a83f78b024ec9f7e0ed}
+      \field{sortinit}{M}
+      \field{sortinithash}{2e5c2f51f7fa2d957f3206819bf86dc3}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{A dasymetric map depicts a statistical surface, most commonly population density, as a set of simply connected regions, such that variation within each region is minimized and the region boundaries approximate the steepest escarpments of the surface. Dasymetric mapping has its roots in early thematic mapping of population, but has recently been taken up by researchers focusing on areal interpolation and population estimation using remote sensing. The process of dasymetric mapping typically involves the disaggregation of population data encoded in choropleth map form using an ancillary spatial data set, most commonly either an area-class map or satellite image. The functional relationship between the ancillary data and the statistical surface being mapped may be specified a priori by the researcher or estimated using a variety of statistical techniques. Challenges facing dasymetric mapping research include handling spatio-temporal data and the development of standardized and accessible methods.}
+      \field{issn}{1749-8198}
+      \field{journaltitle}{Geography Compass}
+      \field{number}{2}
+      \field{title}{Dasymetric {Mapping} for {Estimating} {Population} in {Small} {Areas}}
+      \field{urlday}{21}
+      \field{urlmonth}{2}
+      \field{urlyear}{2020}
+      \field{volume}{3}
+      \field{year}{2009}
+      \field{urldateera}{ce}
+      \field{pages}{727\bibrangedash 745}
+      \range{pages}{19}
+      \verb{doi}
+      \verb 10.1111/j.1749-8198.2009.00220.x
+      \endverb
+      \verb{urlraw}
+      \verb https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1749-8198.2009.00220.x
+      \endverb
+      \verb{url}
+      \verb https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1749-8198.2009.00220.x
+      \endverb
+      \keyw{Maps,Population}
+    \endentry
+    \entry{michaelopoulos2012}{article}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=47868c27dab1bfb4ca9594dcde7a64b4}{%
+           family={Michalopoulos},
+           familyi={M\bibinitperiod},
+           given={Stelios},
+           giveni={S\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=2ab76ca03f3d91f0157de10a34760ab0}{%
+           family={Papaioannou},
+           familyi={P\bibinitperiod},
+           given={Elias},
+           giveni={E\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{0fd27aaa2ba21c2b42e77f0e7a72d538}
+      \strng{fullhash}{0fd27aaa2ba21c2b42e77f0e7a72d538}
+      \strng{bibnamehash}{0fd27aaa2ba21c2b42e77f0e7a72d538}
+      \strng{authorbibnamehash}{0fd27aaa2ba21c2b42e77f0e7a72d538}
+      \strng{authornamehash}{0fd27aaa2ba21c2b42e77f0e7a72d538}
+      \strng{authorfullhash}{0fd27aaa2ba21c2b42e77f0e7a72d538}
+      \field{sortinit}{M}
+      \field{sortinithash}{2e5c2f51f7fa2d957f3206819bf86dc3}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{month}{08}
+      \field{title}{National Institutions and African Development: Evidence from Partitioned Ethnicities}
+      \field{year}{2012}
+    \endentry
+    \entry{schroeder2013}{article}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=efaced1f50ee853376e1f846b85cd3f3}{%
+           family={Schroeder},
+           familyi={S\bibinitperiod},
+           given={Jonathan\bibnamedelima P},
+           giveni={J\bibinitperiod\bibinitdelim P\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=91c06d59b9f8230695e2674ee671e1c6}{%
+           family={Van\bibnamedelima Riper},
+           familyi={V\bibinitperiod\bibinitdelim R\bibinitperiod},
+           given={David\bibnamedelima C},
+           giveni={D\bibinitperiod\bibinitdelim C\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {Wiley Online Library}%
+      }
+      \strng{namehash}{9f5cb8377fd83857c12f119b092b095a}
+      \strng{fullhash}{9f5cb8377fd83857c12f119b092b095a}
+      \strng{bibnamehash}{9f5cb8377fd83857c12f119b092b095a}
+      \strng{authorbibnamehash}{9f5cb8377fd83857c12f119b092b095a}
+      \strng{authornamehash}{9f5cb8377fd83857c12f119b092b095a}
+      \strng{authorfullhash}{9f5cb8377fd83857c12f119b092b095a}
+      \field{sortinit}{S}
+      \field{sortinithash}{c319cff79d99c853d775f88277d4e45f}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Geographical analysis}
+      \field{number}{3}
+      \field{title}{Because Muncie's densities are not Manhattan's: Using geographical weighting in the expectation--maximization algorithm for areal interpolation}
+      \field{volume}{45}
+      \field{year}{2013}
+      \field{pages}{216\bibrangedash 237}
+      \range{pages}{22}
     \endentry
   \enddatalist
 \endrefsection

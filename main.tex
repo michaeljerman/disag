@@ -75,7 +75,7 @@
 \usepackage[neverdecrease]{paralist}
 \renewcommand{\hat}{\widehat}
 
-\title{Geospatial Disaggregation of Economic and Demographic Data}
+\title{Geospatial Disaggregation of Socioeconomic Data}
 \author{Michael Jerman}
 \date{\today}
 
@@ -83,7 +83,6 @@
 \usepackage[
     backend=biber,
     style=authoryear-icomp,
-    sortlocale=de_DE,
     natbib=true,
     url=false, 
     doi=true,
@@ -93,17 +92,29 @@
 
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Placeholder abstract
+I propose a universal method of disaggregating count statistics. The method is able to disaggregate regional statistics such as those collected by censuses or surveys. The output of the procedure is a dasymetric map of pixel-level estimates that preserves the aggregate counts over the data collection region. I demonstrate the algorithm by disaggregating Ugandan census counts of population, tabooda (kerosene lamp) usage, people consuming two or more meals per day, and subsistence farms counted at the subcounty level (the smallest administrative unit reported in the census). Out-of-sample validation suggests that the procedure performs similarly for each statistic and out-of-sample errors are approximately mean zero throughout the distribution. When combined with nighttime light luminosity data, the disaggregated data can describe within-subcounty distributions of income and poverty. I find that this previously-unobserved within subcounty inequality accounts for 39.3\% of aggregate observed inequality. Next I show that the disaggregated census data can be combined with satellite-derived air pollution data to derive pixel level estimates of pollution exposure. I find that 22\% of aggregate inequality in air pollution exposure is caused by within-subcounty inequality in exposure. Additionally, pixel-level pollution exposure has an ``inverted-U'' relationship with per capita luminosity in the cross section, consistent with the classical formulation of the environmental Kuznets curve.
 \end{abstract}
 
 \hypertarget{introduction}{%
 \section{Introduction}\label{introduction}}
 
-%% \hypertarget{dasymetric-mapping}{%
-%% \section{Dasymetric Mapping}\label{dasymetric-mapping}}
+In much of the world, census and survey count data is reported for predefined geographic areas. These geographic areas usually define (or at least constrain) the unit of observation in empirical analysis. Heterogeneity within the geographic region is typically hidden from the researcher.
 
-%% The algorithm described in section \ref{sec:algorithm} produces a dasymetric map. 
+In this paper I develop a method to spatially disaggregate count data recorded over any arbitrary geographic area. The method uses freely available satellite data to predict pixel level counts of the aggregated statistic. The method is \textit{dasymetric} in that aggregate counts are preserved in the pixel-level estimates. Aggregate and mean prediction error is zero by construction. 
+
+There is a large literature on the spatial disaggregation of population data. The earliest attempts involved researchers in hot air balloons or light aircraft manual counting physical structures. More resent and sophisticated attempts use satellite-derived data and statistical techniques to assign population to individual pixels within the target geographic area \citep{mennis2009}.
+
+The central challenge to producing accurate disaggregated population estimates is the choice of statistical model. The functional relationship between the satellite-observed spectral qualities of the earth's surface and population density is unknown and likely to be characterized by a high degree of nonlinearity and interaction between observable characteristics. The traditional approach to overcome this problem is to utilize intermediate data sources created by parametric processes. These intermediate sources generally take the form of land-use classification rasters or open-source geographic databases. Standard parametric statistical models are then used to distribute population among these various categorical units.\footnote{Examples of this approach include \citet{li2005}, \citet{gaughan2013}, and \citet{azar2013}} Other approaches involve using non-parametric machine learning algorithms trained on the aggregate region, then using the estimated model to predict pixel-level counts \citep{anderson2014}.
+
+These traditional disaggregation methods create estimates that do not necessarily sum to the aggregate population counts. \citet{schroeder2013} utilize an expectation maximization (EM) algorithm that estimates population level at each pixel, then aggregates the pixel-level estimates to create a set of population weights for the next iteration of the algorithm. The outcome of the algorithm is a set of pixel level weights that dasymetrically disaggregate the count data.
+
+The approach I propose here combines the EM-based estimation of population weights of \citet{schroeder2013} with a non-parametric statistical model of the type described by \citet{anderson2014}. Specifically, I utilize the random forest algorithm developed by \citet{breiman2001}. The flexibility of the non-parametric random forest model eliminates the need for intermediate data layers, which allows the algorithm to run on minimally-processed satellite data. The lack of purpose-built intermediate layers means that the algorithm performs equally well on any economic or demographic count data, constrained only by the spectral qualities of the statistic in question. For example, any difference in populations that can be readily observed from above by the naked eye---such as population density, poverty, or urban boundaries---should be predicted with similar accuracy by the algorithm.
+
+Satellite data has become increasingly common in economics.\footnote{See \citet{donaldson2016} for a comprehensive review of the use of satellite data in economic research} In a landmark study, \citet{henderson2012} show that satellite observed nighttime light luminosity is highly predictive of aggregate income at the national level. These findings have been used to motivate studies of everything from comparative development \citep{henderson2018, michaelopoulos2012} to the local effects of political clientelism \citep{asher2017}. But despite the well-known relationship between aggregate output and luminosity, comparatively little is known about the relationship between local economic conditions and luminosity. In one of the applications below, I show that combining nighttime light luminosity data with disaggregated population data creates pixel-level estimates of economic activity that are highly correlated with other economic outcomes. 
+
+This paper is organized as follows. Section \ref{sec:algorithm} details the dasymetric disaggregation algorithm. The algorithm is demonstrated using data from the 2014 census of Uganda. Next I provide some applications of the algorithm in the Ugandan context. In section \ref{sec:inequality} I combine nighttime light luminosity data with disaggregated population to create pixel-level estimates of per capita economic activity. This allows for the geographic dispersion of economic activity to be assessed and highlights the inadequacy of relying on data aggregated at the level of the census district to make inference on the distribution of resources. Section \ref{sec:poverty} demonstrates that the disaggregated count statistics that are ex ante correlated with poverty are highly correlated with pixel level per capita luminosity estimates. In section \ref{sec:pollution} I show that disaggregated census counts can be combined with remotely-sensed pollution data to create more accurate measures of pollution exposure than was previously available to researchers. I show that the previously unobserved within-census-district variation in pollution exposure has a substantial effect on the overall distribution of pollution exposure. Finally, I conclude with a discussion of future applications and possible ways to improve the predictive performance of the algorithm.
 
 \section{Algorithm}\label{sec:algorithm}
 
@@ -326,8 +337,7 @@ The non-parametric nature of the disaggregation algorithm allows the method to b
 
 Figure \ref{fig:oos} shows the out-of-sample error for each subcounty, for all observed Ugandan subcounties. The 45\textdegree dashed line represents zero prediction error. The bulk of the out-of-sample errors are clustered around the 45\textdegree line, and none of the variables indicate systematic out-of-sample error across any part of the subcounty distribution. Further, the distribution of out-of-sample errors is similar for each of the four variables, indicating that the algorithm performs similarly for each of the four count statistics. 
 
-\hypertarget{Inequality}{%
-\section{Inequality}\label{inequality}}
+\section{Inequality}\label{sec:inequality}
 
 Researchers interested in the distribution of economic activity are
 highly constrained by the availability of economic data, particularly in
@@ -465,7 +475,7 @@ The most widely dispersed quintile is the top 20\% (panel E of figure \ref{fig:v
 
 Urbanization patterns are also evident. Nearly all of the pixels in Kampala are reserved for the top 20\%. Pixels in the fourth quintile (60\%-80\%) are observed in the area immediately surrounding Kampala. Each step backward through the distribution pushes the pixels further away from the city center in an almost concentric manner. Regional economic status and the urban wage premium are roughly monotonic in the distance from the urban center. 
 
-\section{Poverty}\label{poverty}
+\section{Poverty}\label{sec:poverty}
 
 Figure \ref{fig:ventiles} highlights the potential to use the disaggregated per capita luminosity estimates to characterize a large portion of the distribution of economic resources. In particular, binary identification of the poorest pixels can be used to estimate poverty rates across any geographic area.
 
@@ -498,7 +508,7 @@ Pixel level estimates of the alternative poverty measures are regressed against 
 
 
 
-\section{Pollution Exposure}\label{pollution-exposure}
+\section{Pollution Exposure}\label{sec:pollution}
 
 Recent advances in atmospheric science and satellite data analysis have resulted in high-resolution estimates of air pollution over much of the earth's surface. These estimates have been used in a variety of contexts and are particularly valuable in the developing world where on-the-ground pollution monitoring is scarce.
 
@@ -544,7 +554,9 @@ I demonstrate the algorithm by disaggregating four separate count statistics rec
 
 The methodology proposed here has numerous applications. By combining the disaggregated population estimates with nighttime light luminosity data, estimates of inequality and poverty rates can be calculated at the pixel level---a resolution smaller than what is available through official statistics. Similarly, satellite-derived pollution levels can be used to estimate pollution exposure at the pixel level, which provides a more accurate estimation of exposure at the individual level.
 
-There are many other possible applications. 
+There are many other possible applications. In environments where economic data is scarce, census bureaus are often able to count variables that are correlated with economic outcomes. For example, estimated treatment effects of rural electrification programs may be expected to vary with respect to pre-existing electrification rates. If census takers count households with electrification in place, then disaggregated estimates of the counts may be used for calculating treatment intensity.
+
+Finally, the flexibility of the disaggregation algorithm allows for a variety of remotely-sensed data to be utilized. All of the examples presented here were calculated using three satellite sources: Landsat 8, SRTM, and Suomi NPP. But many terabytes of satellite data from countless sources are made available each day in publicly available data sets. It is likely that higher-quality data sources or data sources that are expected to have ex ante theoretical relationships with the outcome variable of interest can be leveraged to improve the disaggregated estimates. The flexibility and universality of the estimation procedure are its greatest strengths.
 
 
 \printbibliography

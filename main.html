@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Michael Jerman" />
+  <title>Geospatial Disaggregation of Socioeconomic Data</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Geospatial Disaggregation of Socioeconomic Data</h1>
+<p class="author">Michael Jerman</p>
+</header>
+<h1 id="introduction">Introduction</h1>
+<p>In much of the world, census and survey count data is reported for predefined geographic areas. These geographic areas usually define (or at least constrain) the unit of observation in empirical analysis. Heterogeneity within the geographic region is typically hidden from the researcher.</p>
+<p>In this paper I develop a method to spatially disaggregate count data recorded over any arbitrary geographic area. The method uses freely available satellite data to predict pixel level counts of the aggregated statistic. The method is <em>dasymetric</em> in that aggregate counts are preserved in the pixel-level estimates. Aggregate and mean prediction error is zero by construction.</p>
+<p>There is a large literature on the spatial disaggregation of population data. The earliest attempts involved researchers in hot air balloons or light aircraft manual counting physical structures. More resent and sophisticated attempts use satellite-derived data and statistical techniques to assign population to individual pixels within the target geographic area <span class="citation" data-cites="mennis2009"></span>.</p>
+<p>The central challenge to producing accurate disaggregated population estimates is the choice of statistical model. The functional relationship between the satellite-observed spectral qualities of the earth’s surface and population density is unknown and likely to be characterized by a high degree of nonlinearity and interaction between observable characteristics. The traditional approach to overcome this problem is to utilize intermediate data sources created by parametric processes. These intermediate sources generally take the form of land-use classification rasters or open-source geographic databases. Standard parametric statistical models are then used to distribute population among these various categorical units.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> Other approaches involve using non-parametric machine learning algorithms trained on the aggregate region, then using the estimated model to predict pixel-level counts <span class="citation" data-cites="anderson2014"></span>.</p>
+<p>These traditional disaggregation methods create estimates that do not necessarily sum to the aggregate population counts. <span class="citation" data-cites="schroeder2013"></span> utilize an expectation maximization (EM) algorithm that estimates population level at each pixel, then aggregates the pixel-level estimates to create a set of population weights for the next iteration of the algorithm. The outcome of the algorithm is a set of pixel level weights that dasymetrically disaggregate the count data.</p>
+<p>The approach I propose here combines the EM-based estimation of population weights of <span class="citation" data-cites="schroeder2013"></span> with a non-parametric statistical model of the type described by <span class="citation" data-cites="anderson2014"></span>. Specifically, I utilize the random forest algorithm developed by <span class="citation" data-cites="breiman2001"></span>. The flexibility of the non-parametric random forest model eliminates the need for intermediate data layers, which allows the algorithm to run on minimally-processed satellite data. The lack of purpose-built intermediate layers means that the algorithm performs equally well on any economic or demographic count data, constrained only by the spectral qualities of the statistic in question.</p>
+<h1 id="sec:algorithm">Algorithm</h1>
+<p>Geospatial disaggregation involves an allocation of an aggregate count statistic measured over a geographic region to constituent partitions within the region. In the case of satellite data, these partitions are the component pixels of a geographic region. Formally, denote <span class="math inline"><em>Y</em></span> as the aggregate count statistic measured over some well-defined spatial region, such as a state, county, or census tract. The geographic region is composed of <span class="math inline"><em>K</em></span> pixels, indexed <span class="math inline"><em>k</em> = 1, 2, …, <em>K</em></span>. Since the pixels partition the geographic space, the disaggregated contribution of each pixel <span class="math inline"><em>k</em></span> to the aggregate count <span class="math inline"><em>Y</em></span> is a fraction of the total count <span class="math inline"><em>λ</em><sub><em>k</em></sub><em>Y</em></span>, with <span class="math inline">$\sum_{k=1}^K \lambda_k = 1$</span>. The geospatial disaggregation problem can therefore be stated in terms of estimating the pixel level dasymetric weights <span class="math inline"><em>λ</em> = (<em>λ</em><sub>1</sub>, <em>λ</em><sub>2</sub>, …, <em>λ</em><sub><em>K</em></sub>)</span>.</p>
+<p>The vector <span class="math inline"><em>X</em><sub><em>k</em></sub></span> contains remotely-sensed information about each pixel <span class="math inline"><em>k</em></span>. The relationship between pixel weights and the remotely sensed information is modeled as</p>
+<p><br /><span class="math display">$$\begin{aligned}
+\lambda_k Y = f(X_k) + \varepsilon_k \label{eq:main}\end{aligned}$$</span><br /></p>
+<p>where <span class="math inline"><em>ε</em><sub><em>i</em></sub></span> is a mean-zero disturbance.</p>
+<p>The geospatial disaggregation problem requires joint estimation of <span class="math inline"><em>f</em></span> and <span class="math inline"><em>λ</em></span>. I proceed using a two-step procedure, similar to an expectation-maximization (EM) algorithm. In the first step (the “maximization” step), <span class="math inline"><em>f̂</em>(<em>X</em><sub><em>k</em></sub>)</span> is estimated for a given <span class="math inline"><em>λ̂</em></span>. Next (the “expectation” step), the predicted pixel-level counts <span class="math inline">$\widehat{y_k} = \widehat{f}(X_k)$</span> are used to construct the predicted pixel-level weights <span class="math inline">$\widehat{\lambda}_k = \widehat{y}_k/\sum_{i=1}^K \widehat{y}_i$</span>. The procedure is seeded using random weights <span class="math inline"><em>λ</em></span>, and repeated until convergence.</p>
+<p>Each iteration of the algorithm produces two meaningful values. The estimated dasymetric weights <span class="math inline"><em>λ̂</em></span> are used to construct the pixel-level dasymetric estimates <span class="math inline"><em>λ̂</em><sub><em>k</em></sub><em>Y</em></span>. These are estimates of the pixel-level counts of the aggregated statistic, and have the property <span class="math inline">$\sum_{k=1}^K \widehat{\lambda}_k Y = Y$</span>. That is, the aggregate prediction error is zero. Prediction error will therefore attenuate pixel-level prediction error within the spatial region in question, as the true pixel-level counts are a mean-preserving spread of the predicted counts.</p>
+<p>The second output of the algorithm is the raw estimate of the pixel-level disaggregation <span class="math inline"><em>ŷ</em><sub><em>k</em></sub> = <em>f̂</em>(<em>X</em><sub><em>k</em></sub>)</span>. While lacking the property of zero aggregate error, these values can be used for out-of-sample estimates of pixel-level counts. These estimates can be used for cross validation or to assess the overall performance of the disaggregation algorithm.</p>
+<p>The function <span class="math inline"><em>f</em></span> transforms the remotely-sensed data into a pixel-level disaggregated count. The two primary difficulties in estimating <span class="math inline"><em>f</em></span> are variable selection and specification. In recent years, large quantities of satellite-derived data are available for most of the earth’s surface. Traditional dasymetric methods using satellite data rely on intermediate models, such as land-cover classification. The outputs of these intermediate models are then used as inputs in parametric models of pixel-level counts.</p>
+<p>The parameterizations of the traditional dasymetric methods leave much to be desired. Intermediate data layers are generally constructed without regard for the outcome variable of interest. Binary land-cover classifications (grassland, developed, forest, etc) may be useful for disaggregating certain count variables like population or farming, they are not constructed with those outcomes in mind nor is it likely that they will be useful for disaggregating other socioeconomic count variables. Furthermore, there is little ex ante justification for preferring specific parameterizations of <span class="math inline"><em>f</em></span>. The commonly-used ordinary least squares, for instance, assumes a linear relationship between each element of <span class="math inline"><em>X</em><sub><em>k</em></sub><em>i</em></span> and the dasymetric weights <span class="math inline"><em>λ</em><sub><em>k</em></sub></span>.</p>
+<p>These problems are addressed by using a random forest to estimate <span class="math inline"><em>f</em>(<em>X</em><sub><em>k</em></sub>)</span>. The random forest algorithm is nonparametric to the extent that it allows for high-level interaction between variables as well as an arbitrary degree of nonlinearity. Further, the random selection of variables at each partition node allows the <span class="math inline"><em>X</em><sub><em>k</em></sub></span> variables with highest predictive power to drive results while simultaneously discouraging overfitting. The random forest therefore allows the researcher to remain agnostic regarding variable selection and parameterization.</p>
+<p>I demonstrate the disaggregation algorithm using data from the 2014 census of Uganda. In addition to the typical counts of people and households, the Ugandan Bureau of Statistics records counts of a variety of socioeconomic statistics, including tabooda (kerosene lamp) usage, people who eat two or more meals per day, and subsistence farms. The smallest geographic area reported by the Bureau of Statistics is the subcounty. Shapefiles produced by the Bureau of Statistics are matched to the count data, resulting in 1,441 identified subcounties with an average area of 168km<span class="math inline"><sup>2</sup></span>.</p>
+<div id="tab:sat">
+<table>
+<caption>Satellite Data Sources</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><strong>Data</strong></th>
+<th style="text-align: left;"><strong>Spacecraft</strong></th>
+<th style="text-align: left;"><strong>Spatial Resolution</strong></th>
+<th style="text-align: left;"><strong>Temporal Resolution</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.43–0.45 μm reflectance</td>
+<td style="text-align: left;">Landsat 8</td>
+<td style="text-align: left;">30m</td>
+<td style="text-align: left;">16 days</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0.45–0.51 μm reflectance</td>
+<td style="text-align: left;">Landsat 8</td>
+<td style="text-align: left;">30m</td>
+<td style="text-align: left;">16 days</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.53–0.59 μm reflectance</td>
+<td style="text-align: left;">Landsat 8</td>
+<td style="text-align: left;">30m</td>
+<td style="text-align: left;">16 days</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0.64–0.67 μm reflectance</td>
+<td style="text-align: left;">Landsat 8</td>
+<td style="text-align: left;">30m</td>
+<td style="text-align: left;">16 days</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.85–0.88 μm reflectance</td>
+<td style="text-align: left;">Landsat 8</td>
+<td style="text-align: left;">30m</td>
+<td style="text-align: left;">16 days</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1.57–1.65 μm reflectance</td>
+<td style="text-align: left;">Landsat 8</td>
+<td style="text-align: left;">30m</td>
+<td style="text-align: left;">16 days</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2.11–2.29 μm reflectance</td>
+<td style="text-align: left;">Landsat 8</td>
+<td style="text-align: left;">30m</td>
+<td style="text-align: left;">16 days</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0.52–0.90 μm reflectance</td>
+<td style="text-align: left;">Landsat 8</td>
+<td style="text-align: left;">15m</td>
+<td style="text-align: left;">16 days</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1.36–1.38 μm reflectance</td>
+<td style="text-align: left;">Landsat 8</td>
+<td style="text-align: left;">15m</td>
+<td style="text-align: left;">16 days</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">10.60–11.19 μm reflectance</td>
+<td style="text-align: left;">Landsat 8</td>
+<td style="text-align: left;">30m</td>
+<td style="text-align: left;">16 days</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">11.50–12.51 μm reflectance</td>
+<td style="text-align: left;">Landsat 8</td>
+<td style="text-align: left;">30m</td>
+<td style="text-align: left;">16 days</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Nighttime light luminosity</td>
+<td style="text-align: left;">Suomi NPP</td>
+<td style="text-align: left;">500m</td>
+<td style="text-align: left;">1 month</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Elevation</td>
+<td style="text-align: left;">STS-99</td>
+<td style="text-align: left;">30m</td>
+<td style="text-align: left;">February, 2001</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Three sources of remotely sensed variables are included in <span class="math inline"><em>X</em></span>. The Landsat 8 spacecraft records a variety of spectral radiance wavelengths (see table <a href="#tab:sat" data-reference-type="ref" data-reference="tab:sat">1</a>) on a 16 day interval at a resolution of 15m or 30m. All images over the sample area (Uganda) for the year 2014 are combined using a “greenest-pixel” composite to create a single raster image. Nighttime light luminosity data is recorded by the Visible Infrared Imaging Radiometer Suite (VIIRS) onboard the Suomi NPP satellite. Monthly average luminosity is recorded at a 500m resolution. Annual averages for each pixel are calculated. Finally, elevation data is derived from the Shuttle Radar Topography Mission.</p>
+<p>Each of the raster layers are resampled to a 500m resolution. <span class="math inline"><em>X</em><sub><em>k</em></sub></span> for each 500m pixel <span class="math inline"><em>k</em></span> contains information on the mean and variance of each raster layer within each pixel. All calculations are performed using the Google Earth Engine platform. The final pixel-level data matrix <span class="math inline"><em>X</em></span> has 824,272 rows (pixels) and 28 columns (explanatory variables).</p>
+<p>The algorithm is initialized with a random disaggregation of subcounty counts. To prevent the algorithm from overfitting on the initial (or any other) random disaggregation, the algorithm for each subcounty is run jointly with each of the bordering subcounties. In other words, <span class="math inline"><em>f̂</em>(<em>X</em><sub><em>k</em></sub>)</span> is estimated on a collection of neighboring subcounties, but the predicted <span class="math inline"><em>λ̂</em></span> is only tracked for the central subcounty. In addition to avoiding the problem of overfitting, this process also allows for the out-of-sample performance of the algorithm. At each iteration, a random forest is grown on the surrounding subcounties, excluding the central subcounty. The estimated random forests are then applied <span class="math inline"><em>X</em><sub><em>k</em></sub></span> of the hold-out subcounty, then aggregated and compared to the census counts. The deviation of the predicted counts in the hold-out subcounty to the true census counts should be minimal if the algorithm is accurate.</p>
+<figure>
+<img src="./figures/est25.png" id="fig:kampala" alt="" /><figcaption>Population Disaggregation of Kampala, Uganda</figcaption>
+</figure>
+<p>Figure <a href="#fig:kampala" data-reference-type="ref" data-reference="fig:kampala">1</a> demonstrates the disaggregation algorithm for the city of Kampala and the surrounding area. The top-left panel shows a sample the raw satellite data—specifically, the radiance associated with the spectral colors red, blue, and green as measured by Landsat 8. Built-up urban areas and sparsely populated green areas are plainly visible. The top right panel shows the raw census count data for the same region. The goal is to disaggregate the choropleth population counts in the top-right panel according to the spectral properties of the satellite data in the top-left panel.</p>
+<p>As described above, the algorithm is executed twice on each individual subcounty and its surrounding subcounties. The first execution includes the target subcounty and dasymetrically disasggregates the census population counts. The second execution of the algorithm excludes the target subcounty from the estimation procedure, then uses the estimated random forest grown on the surrounding subcounties to predict the pixel-level population in the target subcounty. The resulting estimation is not dasymetric in that aggregate population counts are not preserved, but the (log) error of the predicted populations can be used to assess the overall accuracy of the algorithm.</p>
+<p>The bottom-left panel of figure <a href="#fig:kampala" data-reference-type="ref" data-reference="fig:kampala">1</a> records the squared log error for each subcounty in the Kampala region along with the mean squared error for the region. The algorithm converges rapidly as both the mean and the most extreme out-of-sample errors decrease considerably after 25 iterations.</p>
+<p>The bottom-right panel of figure <a href="#fig:kampala" data-reference-type="ref" data-reference="fig:kampala">1</a> shows the resulting dasymetric population disaggregation after 25 iterations. The disaggregated counts match closely with the pattern of development that is observable in the (approximately) true color image in the top-left panel. Furthermore, the lack of substantial cross-border discontinuities in estimated population is strong evidence that the algorithm is not overfitting, since each subcounty is estimated independently of the others.</p>
+<figure>
+<img src="./figures/oos_scatter.png" id="fig:oos" alt="" /><figcaption>Out of Sample Errors</figcaption>
+</figure>
+<p>The non-parametric nature of the disaggregation algorithm allows the method to be applied to any count statistic. I demonstrate this flexibility by disaggregating census counts of population, tabooda (kerosene lamp) usage, population consuming two or more meals per day, and subsistence farms. Each count is disaggregated for all observed subcounties in Uganda.</p>
+<p>Figure <a href="#fig:oos" data-reference-type="ref" data-reference="fig:oos">2</a> shows the out-of-sample error for each subcounty, for all observed Ugandan subcounties. The 45dashed line represents zero prediction error. The bulk of the out-of-sample errors are clustered around the 45line, and none of the variables indicate systematic out-of-sample error across any part of the subcounty distribution. Further, the distribution of out-of-sample errors is similar for each of the four variables, indicating that the algorithm performs similarly for each of the four count statistics.</p>
+<div id="Inequality">
+<h1 id="inequality">Inequality</h1>
+</div>
+<p>Researchers interested in the distribution of economic activity are highly constrained by the availability of economic data, particularly in the developing world. In recent years it has become common to utilize nighttime light luminosity data to estimate economic activity in data-poor environments. While the relationship between nighttime light luminosity and economic activity is well established at the national level <span class="citation" data-cites="henderson2012"></span>, comparatively little is known about the relationship between luminosity and local economic conditions. Additionally, current methods do not distinguish between economic activity reflecting productivity and economic activity reflected population. If an increase in light activity is observed over a given region, it is generally unknown whether the increase reflects an increase in wages or simply an increase in population. In terms of welfare, changes in light activity are ambiguous.</p>
+<p>A common approach to addressing this problem is to aggregate luminosity data to a known geospatial unit, such as those demarcated by a census. But this aggregation procedure may mask changes in economic activity that occur within the geospatial unit. In this section I describe how the dasymetric disaggregation procedure described in the previous section can be combined with nighttime light luminosity data to create high-resolution estimates of per capita economic activity.</p>
+<p>Denote the set of <span class="math inline"><em>n</em></span> economic agents within a geographic area of interest as <span class="math inline"><em>N</em> = {1, 2, …, <em>n</em>}</span>. The function <span class="math inline"><em>L</em> : ℙ(<em>N</em>) → ℝ</span> maps an economic outcome to any subset of economic agents in <span class="math inline"><em>N</em></span>, such as income or subsistence farms. (<span class="math inline">ℙ(<em>N</em>)</span> is the power set of <span class="math inline"><em>N</em></span>). If economic outcomes are observable for each individual agent—<span class="math inline"><em>L</em>(<em>E</em>)</span> is known for all <span class="math inline"><em>E</em> ⊂ ℙ(<em>N</em>)</span>—then inequality can be calculated in a straightforward manner. For instance, Theil’s <span class="math inline"><em>T</em></span> index is defined as:</p>
+<p><br /><span class="math display">$$\begin{aligned}
+T = \sum_{i = 1}^n \dfrac{L(\{i\})}{L(N)} \ln\left( \dfrac{L(\{i\})}{\bar{L}(N)} \right), \label{eq:theil}\end{aligned}$$</span><br /></p>
+<p>where <span class="math inline"><em>L̄</em>(<em>E</em>) = <em>L</em>(<em>E</em>)/|<em>E</em>|</span> is the average economic outcome across all agents in <span class="math inline"><em>E</em> ⊆ <em>N</em></span>.</p>
+<p>In most settings, <span class="math inline"><em>L</em>( ⋅ )</span> is only observed over a small subset of <span class="math inline">ℙ(<em>N</em>)</span>. For census and other spatial data, <span class="math inline"><em>L</em>( ⋅ )</span> is observed over spatial partitions of individual agents. Formally, let <span class="math inline"><em>D</em> = {<em>D</em><sub>1</sub>, <em>D</em><sub>2</sub>, …, <em>D</em><sub><em>J</em></sub>}</span> be a partition of <span class="math inline"><em>N</em></span> such that <span class="math inline"><em>L</em>(<em>D</em><sub><em>j</em></sub>)</span> is observable for all <span class="math inline"><em>i</em> = 1, 2, …, <em>J</em></span> spatial districts. While <span class="math inline"><em>L</em>({<em>i</em>})</span> is unobserved, the economic outcome for each <span class="math inline"><em>i</em></span> is indirectly observed through <span class="math inline"><em>i</em></span>’s membership in <span class="math inline"><em>D</em><sub><em>j</em></sub> ∈ <em>D</em></span>, for some <span class="math inline"><em>j</em></span>. The most common way to visualize <span class="math inline"><em>L</em>(<em>D</em><sub><em>j</em></sub>)</span> is with a choropleth map, which shows the geospatial partition of <span class="math inline"><em>N</em></span> along with the value of <span class="math inline"><em>L</em>(<em>D</em><sub><em>j</em></sub>)</span> for each partition, typically represented on a color scale. For example, panel A of figure <a href="#fig:theil" data-reference-type="ref" data-reference="fig:theil">3</a> shows a choropleth map for Uganda, where each <span class="math inline"><em>D</em><sub><em>j</em></sub></span> represents a census-defined subcounty and <span class="math inline"><em>L</em>(<em>D</em><sub><em>j</em></sub>)</span> is the aggregate nighttime light luminosity.</p>
+<p>A decomposition of equation <a href="#eq:theil" data-reference-type="ref" data-reference="eq:theil">[eq:theil]</a> allows aggregate inequality to be described as:</p>
+<p><br /><span class="math display">$$\begin{aligned}
+T &amp;= \sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln \left(\dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) + \sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} T_j   \label{eq:decompose} \\
+T_j &amp;= \sum_{i \in D_j} \dfrac{L(\{i\})}{L(D_j)} \ln\left( \dfrac{L(\{i\})}{\bar{L}(D_j)} \right), \label{eq:withindistrict}\end{aligned}$$</span><br /></p>
+<p>The first term on in equation <a href="#eq:decompose" data-reference-type="ref" data-reference="eq:decompose">[eq:decompose]</a> is between-district inequality, which can be calculated directly from choropleth values. However, overall inequality is also a function of the unobserved second term, which captures within-district inequality. Inequality calculations based only on between-district inequality can dramatically understate—or even overstate—the true level of inequality by omitting within-district inequality (equation <a href="#eq:withindistrict" data-reference-type="ref" data-reference="eq:withindistrict">[eq:withindistrict]</a>).</p>
+<p>Dasymetric disaggregation of the choropleth using the algorithm described above can provide information about the previously unobserved within-district inequality of nighttime light luminosity. First, partition each district <span class="math inline"><em>D</em><sub><em>j</em></sub></span> by its component pixels. Denote this partition <span class="math inline"><em>P</em><sup><em>j</em></sup> = {<em>P</em><sub>1</sub><sup><em>j</em></sup>, <em>P</em><sub>2</sub><sup><em>j</em></sup>, …, <em>P</em><sub><em>K</em></sub><sup><em>j</em></sup>}</span>, and note that <span class="math inline">$\bigcup_{j=1}^{|D|} P^j$</span> partitions <span class="math inline"><em>N</em></span>. Equation <a href="#eq:theil" data-reference-type="ref" data-reference="eq:theil">[eq:theil]</a> can therefore be further decomposed:</p>
+<p><br /><span class="math display">$$\begin{aligned}
+T &amp;= \sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) + 
+\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) +
+\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} T_p \label{eq:theilpixel}\\
+T_p &amp;= \sum_{i \in P} \dfrac{L(\{i\})}{L(P)} \ln\left( \dfrac{L(\{i\})}{\bar{L}(P)} \right) \label{eq:withinpixel}\end{aligned}$$</span><br /></p>
+<p>The first term of equation <a href="#eq:theilpixel" data-reference-type="ref" data-reference="eq:theilpixel">[eq:theilpixel]</a> is the within-district, between-pixel inequality. The second term is the previously described between-district inequality. The last term is the unobserved within-pixel inequality. In essence, the unobserved “residual” component of equation <a href="#eq:decompose" data-reference-type="ref" data-reference="eq:decompose">[eq:decompose]</a> is decomposed into the observable between-pixel inequality term and an unobserved residual (equation <a href="#eq:withinpixel" data-reference-type="ref" data-reference="eq:withinpixel">[eq:withinpixel]</a>). Note that the unobserved residual approaches zero as <span class="math inline">|<em>P</em>| → 1</span> for each <span class="math inline">$P\in \bigcup_{j=1}^{|D|}$</span> (each individual <span class="math inline"><em>i</em></span> is uniquely observed), or as <span class="math inline"><em>L</em>({<em>i</em>}) → <em>L̄</em>(<em>P</em>)</span> for each <span class="math inline"><em>i</em> ∈ <em>P</em></span> (marginal light output is the same for each agent within a pixel). In other words, unobserved residual inequality approaches zero as the pixel resolution increases.</p>
+<figure>
+<img src="figures/theil.png" id="fig:theil" alt="" /><figcaption>Per Capita Luminosity and Within Subdistrict Inequality Estimates</figcaption>
+</figure>
+<p>Monthly nighttime-light activity is observed at the 500m resolution since 2012 by the Visible Infrared Imaging Radiometer Suite (VIIRS) onboard the Suomi National Polar-Orbiting Partnership spacecraft. The average luminosity for 2014 is calculated for each pixel then combined with the 2014 Ugandan census population data, algorithmically disaggregated to the same resolution as the VIIRS data. The result is a 500m-resolution estimate of per-capita nighttime light luminosity for the entire country of Uganda. The subcounty level aggregate luminosity is displayed in panel A of figure <a href="#fig:theil" data-reference-type="ref" data-reference="fig:theil">3</a>.</p>
+<p>Defining <span class="math inline"><em>L</em>( ⋅ )</span> as VIIRS luminosity allows for direct calculation of the observed components of Theil’s <span class="math inline"><em>T</em></span> in equation <a href="#eq:theilpixel" data-reference-type="ref" data-reference="eq:theilpixel">[eq:theilpixel]</a>. Specifically,</p>
+<p><br /><span class="math display">$$\begin{aligned}
+\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) &amp;= 0.2706 &amp;\text{(within subcounty, between pixel)}\\ 
+\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) &amp;= 0.4177 &amp;\text{(between subcounty)}\end{aligned}$$</span><br /></p>
+<p>Of the total observed inequality, 39.3% is caused by (previously unobserved) within subcounty inequality, while 60.7% is due to between subcounty inequality.</p>
+<p>Visual representation of between-subcounty and within-subcounty inequality is displayed in figure <a href="#fig:theil" data-reference-type="ref" data-reference="fig:theil">3</a>. Panel A shows the average per capita light per subcounty, <span class="math inline">ln (<em>L̄</em>(<em>D</em><sub><em>j</em></sub>))</span>. A large degree of inequality is apparent, primarily in the form of small, urban subcounties with high average luminosity and large, rural subcounties with low average luminosity.</p>
+<p>Panel B of figure <a href="#fig:theil" data-reference-type="ref" data-reference="fig:theil">3</a> shows the within-subcounty, between-pixel inequality, <span class="math inline">$\ln\left( \frac{\bar{L}(D_j)}{\bar{L}(N)} \right)$</span>. In comparison to panel A, within-subcounty inequality is more evenly distributed across subcounties. The stylized fact that emerges from figure <a href="#fig:theil" data-reference-type="ref" data-reference="fig:theil">3</a> is that between-subcounty inequality is driven by the urban-rural divide, whereas within-subcounty inequality is a nationwide phenomena.</p>
+<figure>
+<img src="figures/kuznets.png" id="fig:kuznets" alt="" /><figcaption>Estimated Relationship Between Luminosity, Density, and Inequality</figcaption>
+</figure>
+<p>Figure <a href="#fig:kuznets" data-reference-type="ref" data-reference="fig:kuznets">4</a> further investigates the distribution of within-subcounty inequality. Panel A shows the subcounty Kuznets curve—within-subcounty inequality plotted against the average per-capita luminosity. There is a strong positive relationship between average economic activity and inequality suggests that Uganda is on the upward-sloping portion of the Kuznets curve. Regional economic development is unevenly distributed within subcounties.</p>
+<p>Panel B plots subcounty inequality against population density (average population per inhabited pixel). The relationship is negative—subcounties with greater population density tend to have lower between-pixel inequality. However, caution is required when interpreting this result. Subcounty boundaries are non-random with respect to population density. Specifically, urban subcounties tend to have a smaller geographic area and contain more people. In terms of Theil’s <span class="math inline"><em>T</em></span>, the unobserved within-pixel inequality (equation <a href="#eq:withinpixel" data-reference-type="ref" data-reference="eq:withinpixel">[eq:withinpixel]</a>) is likely to be higher in more dense subcounties. So while between-pixel inequality decreases in population density, the relationship between population density on overall inequality is ambiguous.</p>
+<figure>
+<img src="figures/ventiles.png" id="fig:ventiles" alt="" /><figcaption>Estimated Distribution of Luminosity by Ventile</figcaption>
+</figure>
+<p>The pixel-level estimates of per-capita luminosity allow for an analysis of the geographic distribution of economic activity. Figure <a href="#fig:ventiles" data-reference-type="ref" data-reference="fig:ventiles">5</a> shows the location of each quintile of the per capita luminosity distribution within Uganda. Broad spatial patterns emerge from the data. First, the 20% of all Ugandans located in the lowest-luminosity pixels are centrally located, mainly around Lake Kyoga and the south-eastern portion of the country between Lake Victoria and Kenyan border. Few of the poorest 20% are located in high-density urban pixels. While possibly reflecting the urban wage premium, it is also possible that within-pixel populations of urban poor are unobserved at the pixel level. This latter possibility will be taken up again in the next section.</p>
+<p>The most widely dispersed quintile is the top 20% (panel E of figure <a href="#fig:ventiles" data-reference-type="ref" data-reference="fig:ventiles">5</a>). In addition to Kampala and other urban areas the most luminous 20% are heavily represented in rural areas near national parks, perhaps indicating a high return to tourism in those areas.</p>
+<p>Urbanization patterns are also evident. Nearly all of the pixels in Kampala are reserved for the top 20%. Pixels in the fourth quintile (60%-80%) are observed in the area immediately surrounding Kampala. Each step backward through the distribution pushes the pixels further away from the city center in an almost concentric manner. Regional economic status and the urban wage premium are roughly monotonic in the distance from the urban center.</p>
+<h1 id="poverty">Poverty</h1>
+<p>Figure <a href="#fig:ventiles" data-reference-type="ref" data-reference="fig:ventiles">5</a> highlights the potential to use the disaggregated per capita luminosity estimates to characterize a large portion of the distribution of economic resources. In particular, binary identification of the poorest pixels can be used to estimate poverty rates across any geographic area.</p>
+<p>I identify the geographic distribution of poverty in Uganda by identifying the poorest 41.7% of the population, as defined by the per capita luminosity estimates. The 41.7% figure was chosen to correspond to the World Bank’s 2016 estimate of the poverty headcount ratio for the country. The resulting distribution of the Ugandan poor is therefore approximately the combined distributions of the first two panels of figure <a href="#fig:ventiles" data-reference-type="ref" data-reference="fig:ventiles">5</a>. The resulting data can be used to estimate within-subcounty poverty rates.</p>
+<figure>
+<img src="figures/headcount.png" id="fig:headcount" alt="" /><figcaption>Subcounty Per Capita Lights, Estimated Headcount Ratios, and Population Density</figcaption>
+</figure>
+<p>Panel A of figure <a href="#fig:headcount" data-reference-type="ref" data-reference="fig:headcount">6</a> plots subcounty per capita luminosity against the estimated headcount ratio. The apparent downward trend suggests that poverty rates are lower in comparatively high-income subcounties. This contrasts with the inequality results presented in figure <a href="#fig:theil" data-reference-type="ref" data-reference="fig:theil">3</a>, which indicated that high-income subcounties have lower inequality. These two findings need not be contradictory—lower variance of the income distribution is likely to be observed in low income areas, particularly in rural areas with high levels of subsistence farms. Areas with higher productivity may have more opportunity for job specialization, therefore increasing the variance of the income distribution.</p>
+<p>Of particular interest in panel A of figure <a href="#fig:headcount" data-reference-type="ref" data-reference="fig:headcount">6</a> is the bunching of subcounties at each end of extrema the headcount range. The pattern is indicative of censoring despite the bounded range of the headcount ratio. However, the headcount ratio is estimated at the pixel level, whereas the within-pixel headcount ratio may be heterogeneous. Evidence of the systematic heterogeneity of within-pixel headcount ratio is observed by noting that the “censored” observations at the left-hand extremum (subcounties with a pixel headcount ratio of zero) tend to be high density, urban subcounties. Within pixel heterogeneity is likely to be higher in dense urban subcounties where socioeconomic conditions may vary considerably over short distances and poor inhabitants can “free ride” luminosity from wealthier within-pixel neighbors.</p>
+<p>A similar pattern emerges on the other extremum of the headcount range. The censoring of subcounties with a pixel headcount ratio of one also appears to be dominated by subcounties with high population density. These subcounties are urban areas with low per capita luminosity and therefore are expected to have greater within-pixel poverty rates.</p>
+<p>Further evidence of the systematic variation in within-pixel heterogeneity is presented in panel B of figure <a href="#fig:headcount" data-reference-type="ref" data-reference="fig:headcount">6</a>, which groups subcounties by quintile of the population density distribution. The proportion of poor pixels within the subcounties also increases as population density increases. But this trend suddenly reverses in the highest-density quintile, which has the lowest proportion of poor pixels. Altogether, figure <a href="#fig:headcount" data-reference-type="ref" data-reference="fig:headcount">6</a> suggests that economic outcomes based on pixel level per capita luminosity estimates are likely to be less accurate in high density pixels.</p>
+<div id="tab:lights">
+<table>
+<caption>Luminosity as a Pixel-Level Predictor of Other Census Counts</caption>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;">(1)</td>
+<td style="text-align: center;">(2)</td>
+<td style="text-align: center;">(3)</td>
+<td style="text-align: center;">(4)</td>
+<td style="text-align: center;">(5)</td>
+<td style="text-align: center;">(6)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Luminosity</td>
+<td style="text-align: center;">1.364<span class="math inline"><sup> *  * *</sup></span></td>
+<td style="text-align: center;"><span class="math inline">−</span>0.339<span class="math inline"><sup> *  * *</sup></span></td>
+<td style="text-align: center;">1.123<span class="math inline"><sup> *  * *</sup></span></td>
+<td style="text-align: center;">0.326<span class="math inline"><sup> *  * *</sup></span></td>
+<td style="text-align: center;">0.637<span class="math inline"><sup> *  * *</sup></span></td>
+<td style="text-align: center;"><span class="math inline">−</span>0.430<span class="math inline"><sup> *  * *</sup></span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: center;">(0.009)</td>
+<td style="text-align: center;">(0.006)</td>
+<td style="text-align: center;">(0.005)</td>
+<td style="text-align: center;">(0.003)</td>
+<td style="text-align: center;">(0.005)</td>
+<td style="text-align: center;">(0.001)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Population</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">1.561<span class="math inline"><sup> *  * *</sup></span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">0.731<span class="math inline"><sup> *  * *</sup></span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">0.978<span class="math inline"><sup> *  * *</sup></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">(0.001)</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">(0.001)</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">(0.0003)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Observations</td>
+<td style="text-align: center;">818,937</td>
+<td style="text-align: center;">818,937</td>
+<td style="text-align: center;">818,937</td>
+<td style="text-align: center;">818,937</td>
+<td style="text-align: center;">818,937</td>
+<td style="text-align: center;">818,937</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R<span class="math inline"><sup>2</sup></span></td>
+<td style="text-align: center;">0.025</td>
+<td style="text-align: center;">0.664</td>
+<td style="text-align: center;">0.070</td>
+<td style="text-align: center;">0.652</td>
+<td style="text-align: center;">0.019</td>
+<td style="text-align: center;">0.925</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Notes:</em> <span class="math inline"><sup>*</sup></span>p<span class="math inline">&lt;</span>0.1; <span class="math inline"><sup> * *</sup></span>p<span class="math inline">&lt;</span>0.05; <span class="math inline"><sup> *  * *</sup></span>p<span class="math inline">&lt;</span>0.01. All variables are in natural logs.</p>
+<p>The Ugandan census does not directly measure poverty rates. However, many of the reported count statistics are likely to be correlated with poverty and income. For example, the census counts the number of people in each subcounty that rely on a tabooda—a type of kerosene lamp—for their primary source of light. Other recorded counts that are likely correlated with income are the number of people who consume two or more meals per day and the number of people who rely on subsistence farming as their primary source of calories. As described in section <a href="#sec:algorithm" data-reference-type="ref" data-reference="sec:algorithm">2</a>, these counts can be dasymetrically disaggregated using the same algorithmic process that is used to disaggregate population.</p>
+<p>Pixel level estimates of the alternative poverty measures are regressed against nighttime light luminosity to assess the ability of luminosity to explain differences in economic outcomes across pixels. Regression results are reported in table <a href="#tab:lights" data-reference-type="ref" data-reference="tab:lights">2</a>. While luminosity alone is predictive of each of the alternative poverty measures (columns 1, 3, and 5), very little of the estimated pixel-level variation is explained by luminosity. Furthermore, the sign on the luminosity variable is the opposite of the expected sign for the case of tabooda usage and subsistence farms. This indicates that luminosity alone is a poor measure of economic development at the pixel level. In most applied research, however, pixel level luminosity is often the only outcome variable available. By including pixel-level population estimates (columns 2, 4, and 6), the explained variation in these alternative poverty measures increases considerably. Luminosity and estimated population jointly explain 66% of the variation in tabooda usage, 65% of the variation in population consuming two or more meals per day, and 92% of the variation in subsistence farms.</p>
+<h1 id="pollution-exposure">Pollution Exposure</h1>
+<p>Recent advances in atmospheric science and satellite data analysis have resulted in high-resolution estimates of air pollution over much of the earth’s surface. These estimates have been used in a variety of contexts and are particularly valuable in the developing world where on-the-ground pollution monitoring is scarce.</p>
+<p>As is the case with luminosity data, the traditional approach is to aggregate the pollution data to some known spatial unit, such as a district or municipality. Information about the distribution of air pollution is lost during this aggregation process. Unlike luminosity, pollution exposure is not additive—average pollution levels within a given area are not equivalent to the average pollution exposure experienced by each individual within the area. But in general, pollution exposure is the variable of interest.</p>
+<p>Estimates of average pollution exposure can be recovered from the dasymetric disaggregation procedure. Pixel level pollution levels can be weighted by pixel population estimates to produce per-pixel pollution exposure. For small pixel sizes and pollutants that readily mix into the atmosphere, these pixel-level estimates are approximately equivalent to pollution exposure at the individual level.</p>
+<figure>
+<img src="figures/pol_theil.png" id="fig:pol_theil" alt="" /><figcaption>Estimated Distribution of PM<sub>2.5</sub> Exposure</figcaption>
+</figure>
+<p>I demonstrate this process by utilizing satellite-derived PM<sub>2.5</sub> (airborne particulate matter smaller than 2.5 μm) estimates from NASA’s Socioeconomic Data and Applications Center <span class="citation" data-cites="pm25"></span>. The data consist of annual average PM<sub>2.5</sub> estimates that cover most of the earth’s surface.</p>
+<p>Subcounty average pollution levels for Uganda are shown in panel A of figure <a href="#fig:pol_theil" data-reference-type="ref" data-reference="fig:pol_theil">7</a>. Nationwide patterns of pollution exposure are evident, with higher pollution levels in the south and southwest, and lower pollution levels in the northeast.</p>
+<p>These subcounty averages do not contain information on within-subcounty differences in exposure. To assess the relative importance of within-subcounty exposure, I again turn to equation <a href="#eq:theilpixel" data-reference-type="ref" data-reference="eq:theilpixel">[eq:theilpixel]</a> and defining the function <span class="math inline"><em>L</em>( ⋅ )</span> as pollution exposure. The estimated contributions to overall inequality in pollution exposure are: <br /><span class="math display">$$\begin{aligned}
+\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) &amp;= 0.1493 &amp;\text{(within subcounty, between pixel)}\\ 
+\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) &amp;= 0.5201 &amp;\text{(between subcounty)}\end{aligned}$$</span><br /> 22% of the observed pixel-level PM<sub>2.5</sub> exposure is due to within-subcounty variation in exposure rates across pixels.</p>
+<p>The within-subcounty pollution inequality varies considerably across subcounties. Panel B of figure <a href="#fig:pol_theil" data-reference-type="ref" data-reference="fig:pol_theil">7</a> plots this variation. Importantly, within-subcounty exposure inequality is not highly correlated with average subcounty exposure (panel A). Applied research that uses subcounty-level exposure estimates that fails to take this variation into account could lead to attenuated or otherwise biased causal estimates in models that include per-person pollution exposure.</p>
+<figure>
+<img src="figures/pm25.png" id="fig:pm25" alt="" /><figcaption>PM<sub>2.5</sub> Exposure by Per Capita Luminosity</figcaption>
+</figure>
+<p>The disaggregated pollution exposure estimates allow for pixel-level comparisons of environmental quality and economic outcomes. One commonly discussed comparison is the environmental Kuznets curve, which describes the relationship between income and environmental quality. Figure <a href="#fig:pm25" data-reference-type="ref" data-reference="fig:pm25">8</a> shows this relationship in Uganda, using luminosity as an income proxy. For clarity, binned averages of PM<sub>2.5</sub> are presented (the raw data contains 818,937 observations). The classic “inverted-U” Kuznets shape is apparent in the cross section. Average pollution exposure peaks at about the 25th percentile of the per-capita luminosity distribution.</p>
+<h1 id="conclusion">Conclusion</h1>
+<p>This paper proposes a general method for geospatial disaggregation socioeconomic data. The algorithm produces dasymetric maps that preserve aggregate counts, which eliminates errors in the aggregate. The non-parametric nature of the procedure provides generality that can be leveraged to disaggregate a wide variety of count statistics in addition to traditional dasymetric population maps.</p>
+<p>I demonstrate the algorithm by disaggregating four separate count statistics recorded by the Ugandan census of 2014 at the subcounty level: Population, tabooda usage, people consuming two or more meals per day, and subsistence farms. The algorithm performs similarly well with each variable, with small out-of-sample errors centered on zero throughout the distribution. The algorithm is estimated using freely available, high-resolution data with minimal parametric adjustment.</p>
+<p>The methodology proposed here has numerous applications. By combining the disaggregated population estimates with nighttime light luminosity data, estimates of inequality and poverty rates can be calculated at the pixel level—a resolution smaller than what is available through official statistics. Similarly, satellite-derived pollution levels can be used to estimate pollution exposure at the pixel level, which provides a more accurate estimation of exposure at the individual level.</p>
+<p>There are many other possible applications. In environments where economic data is scarce, census bureaus are often able to count variables that are correlated with economic outcomes. For example, estimated treatment effects of rural electrification programs may be expected to vary with respect to pre-existing electrification rates. If census takers count households with electrification in place, then disaggregated estimates of the counts may be used for calculating treatment intensity.</p>
+<p>Finally, the flexibility of the disaggregation algorithm allows for a variety of remotely-sensed data to be utilized. All of the examples presented here were calculated using three satellite sources: Landsat 8, SRTM, and Suomi NPP. But many terabytes of satellite data from countless sources are made available each day in publicly available data sets. It is likely that higher-quality data sources or data sources that are expected to have ex ante theoretical relationships with the outcome variable of interest can be leveraged to improve the disaggregated estimates. The flexibility and universality of the estimation procedure are its greatest strengths.</p>
+<section class="footnotes" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1" role="doc-endnote"><p>Examples of this approach include <span class="citation" data-cites="li2005"></span>, <span class="citation" data-cites="gaughan2013"></span>, and <span class="citation" data-cites="azar2013"></span><a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+</body>
+</html>

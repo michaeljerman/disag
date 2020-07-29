@@ -159,7 +159,7 @@
     </bcf:option>
     <bcf:option type="singlevalued">
       <bcf:key>sortlocale</bcf:key>
-      <bcf:value>de_DE</bcf:value>
+      <bcf:value>english</bcf:value>
     </bcf:option>
     <bcf:option type="singlevalued">
       <bcf:key>sortingtemplatename</bcf:key>
@@ -2184,8 +2184,31 @@
     <bcf:datasource type="file" datatype="bibtex">bib.bib</bcf:datasource>
   </bcf:bibdata>
   <bcf:section number="0">
-    <bcf:citekey order="1">henderson2012</bcf:citekey>
-    <bcf:citekey order="2">pm25</bcf:citekey>
+    <bcf:citekey order="1">mennis2009</bcf:citekey>
+    <bcf:citekey order="2">li2005</bcf:citekey>
+    <bcf:citekey order="3">li2005</bcf:citekey>
+    <bcf:citekey order="4">gaughan2013</bcf:citekey>
+    <bcf:citekey order="5">gaughan2013</bcf:citekey>
+    <bcf:citekey order="6">azar2013</bcf:citekey>
+    <bcf:citekey order="7">azar2013</bcf:citekey>
+    <bcf:citekey order="8">anderson2014</bcf:citekey>
+    <bcf:citekey order="9">schroeder2013</bcf:citekey>
+    <bcf:citekey order="10">schroeder2013</bcf:citekey>
+    <bcf:citekey order="11">schroeder2013</bcf:citekey>
+    <bcf:citekey order="12">schroeder2013</bcf:citekey>
+    <bcf:citekey order="13">anderson2014</bcf:citekey>
+    <bcf:citekey order="14">anderson2014</bcf:citekey>
+    <bcf:citekey order="15">breiman2001</bcf:citekey>
+    <bcf:citekey order="16">breiman2001</bcf:citekey>
+    <bcf:citekey order="17">donaldson2016</bcf:citekey>
+    <bcf:citekey order="18">donaldson2016</bcf:citekey>
+    <bcf:citekey order="19">henderson2012</bcf:citekey>
+    <bcf:citekey order="20">henderson2012</bcf:citekey>
+    <bcf:citekey order="21">henderson2018</bcf:citekey>
+    <bcf:citekey order="21">michaelopoulos2012</bcf:citekey>
+    <bcf:citekey order="22">asher2017</bcf:citekey>
+    <bcf:citekey order="23">henderson2012</bcf:citekey>
+    <bcf:citekey order="24">pm25</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="nyt">
