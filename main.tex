@@ -100,10 +100,10 @@ Placeholder abstract
 \hypertarget{introduction}{%
 \section{Introduction}\label{introduction}}
 
-\hypertarget{dasymetric-mapping}{%
-\section{Dasymetric Mapping}\label{dasymetric-mapping}}
+%% \hypertarget{dasymetric-mapping}{%
+%% \section{Dasymetric Mapping}\label{dasymetric-mapping}}
 
-The algorithm described in section \ref{sec:algorithm} produces a dasymetric map. 
+%% The algorithm described in section \ref{sec:algorithm} produces a dasymetric map. 
 
 \section{Algorithm}\label{sec:algorithm}
 
@@ -431,8 +431,8 @@ light luminosity for the entire country of Uganda. The subcounty level aggregate
 Defining $L(\cdot)$ as VIIRS luminosity allows for direct calculation of the observed components of Theil's $T$ in equation \ref{eq:theilpixel}. Specifically,
 
 \begin{align*}
-\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) &= 0.2706 \\ 
-\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) &= 0.4177
+\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) &= 0.2706 &\text{(within subcounty, between pixel)}\\ 
+\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) &= 0.4177 &\text{(between subcounty)}
 \end{align*}
 
 Of the total observed inequality, 39.3\% is caused by (previously unobserved) within subcounty inequality, while 60.7\% is due to between subcounty inequality.
@@ -500,7 +500,11 @@ Pixel level estimates of the alternative poverty measures are regressed against 
 
 \section{Pollution Exposure}\label{pollution-exposure}
 
-\citep{pm25}
+Recent advances in atmospheric science and satellite data analysis have resulted in high-resolution estimates of air pollution over much of the earth's surface. These estimates have been used in a variety of contexts and are particularly valuable in the developing world where on-the-ground pollution monitoring is scarce.
+
+As is the case with luminosity data, the traditional approach is to aggregate the pollution data to some known spatial unit, such as a district or municipality. Information about the distribution of air pollution is lost during this aggregation process. Unlike luminosity, pollution exposure is not additive---average pollution levels within a given area are not equivalent to the average pollution exposure experienced by each individual within the area. But in general, pollution exposure is the variable of interest.
+
+Estimates of average pollution exposure can be recovered from the dasymetric disaggregation procedure. Pixel level pollution levels can be weighted by pixel population estimates to produce per-pixel pollution exposure. For small pixel sizes and pollutants that readily mix into the atmosphere, these pixel-level estimates are approximately equivalent to pollution exposure at the individual level.
 
 \begin{figure}[!t]
 \centering
@@ -509,6 +513,18 @@ Pixel level estimates of the alternative poverty measures are regressed against 
 \label{fig:pol_theil}
 \end{figure}
 
+I demonstrate this process by utilizing satellite-derived PM\textsubscript{2.5} (airborne particulate matter smaller than \SI{2.5}{\micro\metre}) estimates from NASA's Socioeconomic Data and Applications Center \citep{pm25}. The data consist of annual average PM\textsubscript{2.5} estimates that cover most of the earth's surface.
+
+Subcounty average pollution levels for Uganda are shown in panel A of figure \ref{fig:pol_theil}. Nationwide patterns of pollution exposure are evident, with higher pollution levels in the south and southwest, and lower pollution levels in the northeast.
+
+These subcounty averages do not contain information on within-subcounty differences in exposure. To assess the relative importance of within-subcounty exposure, I again turn to equation \ref{eq:theilpixel} and defining the function $L(\cdot)$ as pollution exposure. The estimated contributions to overall inequality in pollution exposure are:
+\begin{align*}
+\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) &= 0.1493 &\text{(within subcounty, between pixel)}\\ 
+\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) &= 0.5201 &\text{(between subcounty)}
+\end{align*}
+22\% of the observed pixel-level PM\textsubscript{2.5} exposure is due to within-subcounty variation in exposure rates across pixels.
+
+The within-subcounty pollution inequality varies considerably across subcounties. Panel B of figure \ref{fig:pol_theil} plots this variation. Importantly, within-subcounty exposure inequality is not highly correlated with average subcounty exposure (panel A). Applied research that uses subcounty-level exposure estimates that fails to take this variation into account could lead to attenuated or otherwise biased causal estimates in models that include per-person pollution exposure. 
 
 
 \begin{figure}[!t]
@@ -518,8 +534,17 @@ Pixel level estimates of the alternative poverty measures are regressed against 
 \label{fig:pm25}
 \end{figure}
 
+The disaggregated pollution exposure estimates allow for pixel-level comparisons of environmental quality and economic outcomes. One commonly discussed comparison is the environmental Kuznets curve, which describes the relationship between income and environmental quality. Figure \ref{fig:pm25} shows this relationship in Uganda, using luminosity as an income proxy. For clarity, binned averages of PM\textsubscript{2.5} are presented (the raw data contains 818,937 observations). The classic ``inverted-U'' Kuznets shape is apparent in the cross section. Average pollution exposure peaks at about the 25th percentile of the per-capita luminosity distribution.
 
 \section{Conclusion}\label{conclusion}
+
+This paper proposes a general method for geospatial disaggregation socioeconomic data. The algorithm produces dasymetric maps that preserve aggregate counts, which eliminates errors in the aggregate. The non-parametric nature of the procedure provides generality that can be leveraged to disaggregate a wide variety of count statistics in addition to traditional dasymetric population maps.
+
+I demonstrate the algorithm by disaggregating four separate count statistics recorded by the Ugandan census of 2014 at the subcounty level: Population, tabooda usage, people consuming two or more meals per day, and subsistence farms. The algorithm performs similarly well with each variable, with small out-of-sample errors centered on zero throughout the distribution. The algorithm is estimated using freely available, high-resolution data with minimal parametric adjustment.
+
+The methodology proposed here has numerous applications. By combining the disaggregated population estimates with nighttime light luminosity data, estimates of inequality and poverty rates can be calculated at the pixel level---a resolution smaller than what is available through official statistics. Similarly, satellite-derived pollution levels can be used to estimate pollution exposure at the pixel level, which provides a more accurate estimation of exposure at the individual level.
+
+There are many other possible applications. 
 
 
 \printbibliography
