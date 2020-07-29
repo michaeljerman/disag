@@ -19,6 +19,82 @@
 
 \refsection{0}
   \datalist[entry]{nyt/global//global/global}
+    \entry{pm25}{article}{}
+      \name{author}{9}{}{%
+        {{un=0,uniquepart=base,hash=152fc09a78df4dd49260d6c0d9d47a8b}{%
+           family={Donkelaar},
+           familyi={D\bibinitperiod},
+           given={A.},
+           giveni={A\bibinitperiod},
+           givenun=0,
+           prefix={van},
+           prefixi={v\bibinitperiod},
+           prefixun=0}}%
+        {{un=0,uniquepart=base,hash=1cedf3f4c598a70d405ddf495d3921c8}{%
+           family={Martin},
+           familyi={M\bibinitperiod},
+           given={R.\bibnamedelimi V.},
+           giveni={R\bibinitperiod\bibinitdelim V\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=7899b5e412e4bb0510ab89e700b4f079}{%
+           family={Brauer},
+           familyi={B\bibinitperiod},
+           given={M.},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=301e9d05b63cc6c1ed8f38bc54295e10}{%
+           family={Hsu},
+           familyi={H\bibinitperiod},
+           given={N.\bibnamedelimi C.},
+           giveni={N\bibinitperiod\bibinitdelim C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=bc73f4a0781af9fc13d44414108d99f7}{%
+           family={Kahn},
+           familyi={K\bibinitperiod},
+           given={R.\bibnamedelimi A.},
+           giveni={R\bibinitperiod\bibinitdelim A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=ccaf310ae75e42fb22c62b9bbe33eb6e}{%
+           family={Levy},
+           familyi={L\bibinitperiod},
+           given={R.\bibnamedelimi C.},
+           giveni={R\bibinitperiod\bibinitdelim C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=42ee5b36ae5126bb7a8293cab86d8841}{%
+           family={Lyapustin},
+           familyi={L\bibinitperiod},
+           given={A.},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=075be03d8023f49bfcd9fade885c093f}{%
+           family={Sayer},
+           familyi={S\bibinitperiod},
+           given={A.\bibnamedelimi M.},
+           giveni={A\bibinitperiod\bibinitdelim M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=aa0de8ca2a6d8ca6f51db9ad023948fe}{%
+           family={Winker},
+           familyi={W\bibinitperiod},
+           given={D.\bibnamedelimi M.},
+           giveni={D\bibinitperiod\bibinitdelim M\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{2b2321464de614cdbdce8c1cb76851de}
+      \strng{fullhash}{33a88d6e682f398caa6e73aa188b5971}
+      \strng{bibnamehash}{2b2321464de614cdbdce8c1cb76851de}
+      \strng{authorbibnamehash}{2b2321464de614cdbdce8c1cb76851de}
+      \strng{authornamehash}{2b2321464de614cdbdce8c1cb76851de}
+      \strng{authorfullhash}{33a88d6e682f398caa6e73aa188b5971}
+      \field{sortinit}{D}
+      \field{sortinithash}{c438b3d5d027251ba63f5ed538d98af5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{NASA Socioeconomic Data and Applications Center (SEDAC)}
+      \field{title}{Global Annual PM2.5 Grids from MODIS, MISR and SeaWiFS Aerosol Optical Depth (AOD) with GWR, 1998-2016}
+      \field{year}{2018}
+    \endentry
     \entry{henderson2012}{article}{}
       \name{author}{3}{}{%
         {{un=0,uniquepart=base,hash=1236e5f38bcb88483d0fa7419f61e73d}{%

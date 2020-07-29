@@ -58,7 +58,7 @@
 \setlength{\emergencystretch}{3em} % prevent overfull lines
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+%% \setcounter{secnumdepth}{-\maxdimen} % remove section numbering
 \usepackage{rotate}
 \usepackage{siunitx}
 \usepackage{mathabx}
@@ -103,8 +103,9 @@ Placeholder abstract
 \hypertarget{dasymetric-mapping}{%
 \section{Dasymetric Mapping}\label{dasymetric-mapping}}
 
-\hypertarget{algorithm}{%
-\section{Algorithm}\label{algorithm}}
+The algorithm described in section \ref{sec:algorithm} produces a dasymetric map. 
+
+\section{Algorithm}\label{sec:algorithm}
 
 Geospatial disaggregation involves an allocation of an aggregate count
 statistic measured over a geographic region to constituent partitions
@@ -462,19 +463,13 @@ The pixel-level estimates of per-capita luminosity allow for an analysis of the 
 
 The most widely dispersed quintile is the top 20\% (panel E of figure \ref{fig:ventiles}). In addition to Kampala and other urban areas the most luminous 20\% are heavily represented in rural areas near national parks, perhaps indicating a high return to tourism in those areas.
 
-Urbanization patterns are also evident. Nearly all of the pixels in Kampala are reserved for the top 20\%. Pixels in the fourth quintile (60\%-80\%) are observed in the area immediately surrounding Kampala. Each step backward through the distribution pushes the pixels further away from the city center in an almost concentric manner. Regional economic status and the urban wage premium are more or less monotonic in the distance from the urban center. 
+Urbanization patterns are also evident. Nearly all of the pixels in Kampala are reserved for the top 20\%. Pixels in the fourth quintile (60\%-80\%) are observed in the area immediately surrounding Kampala. Each step backward through the distribution pushes the pixels further away from the city center in an almost concentric manner. Regional economic status and the urban wage premium are roughly monotonic in the distance from the urban center. 
 
+\section{Poverty}\label{poverty}
 
-\begin{itemize}
-\tightlist
-\item
-  World Bank Headcount: 41.7\% (2016), 2011 USD
-\item
-  within subcounty: .2706 (39.3\%). Between districts: .4177 (60.7\%)
-\end{itemize}
+Figure \ref{fig:ventiles} highlights the potential to use the disaggregated per capita luminosity estimates to characterize a large portion of the distribution of economic resources. In particular, binary identification of the poorest pixels can be used to estimate poverty rates across any geographic area.
 
-\hypertarget{poverty}{%
-\section{Poverty}\label{poverty}}
+I identify the geographic distribution of poverty in Uganda by identifying the poorest 41.7\% of the population, as defined by the per capita luminosity estimates. The 41.7\% figure was chosen to correspond to the World Bank's 2016 estimate of the poverty headcount ratio for the country. The resulting distribution of the Ugandan poor is therefore approximately the combined distributions of the first two panels of figure \ref{fig:ventiles}. The resulting data can be used to estimate within-subcounty poverty rates.
 
 \begin{figure}[!t]
 \centering
@@ -483,28 +478,29 @@ Urbanization patterns are also evident. Nearly all of the pixels in Kampala are 
 \label{fig:headcount}
 \end{figure}
 
+
+Panel A of figure \ref{fig:headcount} plots subcounty per capita luminosity against the estimated headcount ratio. The apparent downward trend suggests that poverty rates are lower in comparatively high-income subcounties. This contrasts with the inequality results presented in figure \ref{fig:theil}, which indicated that high-income subcounties have lower inequality. These two findings need not be contradictory---lower variance of the income distribution is likely to be observed in low income areas, particularly in rural areas with high levels of subsistence farms. Areas with higher productivity may have more opportunity for job specialization, therefore increasing the variance of the income distribution.
+
+Of particular interest in panel A of figure \ref{fig:headcount} is the bunching of subcounties at each end of extrema the headcount range. The pattern is indicative of censoring despite the bounded range of the headcount ratio. However, the headcount ratio is estimated at the pixel level, whereas the within-pixel headcount ratio may be heterogeneous. Evidence of the systematic heterogeneity of within-pixel headcount ratio is observed by noting that the ``censored'' observations at the left-hand extremum (subcounties with a pixel headcount ratio of zero) tend to be high density, urban subcounties. Within pixel heterogeneity is likely to be higher in dense urban subcounties where socioeconomic conditions may vary considerably over short distances and poor inhabitants can ``free ride''  luminosity from wealthier within-pixel neighbors.
+
+A similar pattern emerges on the other extremum of the headcount range. The censoring of subcounties with a pixel headcount ratio of one also appears to be dominated by subcounties with high population density. These subcounties are urban areas with low per capita luminosity and therefore are expected to have greater within-pixel poverty rates.
+
+Further evidence of the systematic variation in within-pixel heterogeneity is presented in panel B of figure \ref{fig:headcount}, which groups subcounties by quintile of the population density distribution. The proportion of poor pixels within the subcounties also increases as population density increases. But this trend suddenly reverses in the highest-density quintile, which has the lowest proportion of poor pixels. Altogether, figure \ref{fig:headcount} suggests that economic outcomes based on pixel level per capita luminosity estimates are likely to be less accurate in high density pixels. 
+
 \input{figures/tab_lights}
 
-\begin{itemize}
-\tightlist
-\item
-  Pollution exposure
+The Ugandan census does not directly measure poverty rates. However, many of the reported count statistics are likely to be correlated with poverty and income. For example, the census counts the number of people in each subcounty that rely on a tabooda---a type of kerosene lamp---for their primary source of light. Other recorded counts that are likely correlated with income are the number of people who consume two or more meals per day and the number of people who rely on subsistence farming as their primary source of calories. As described in section \ref{sec:algorithm}, these counts can be dasymetrically disaggregated using the same algorithmic process that is used to disaggregate population.
 
-  \begin{itemize}
-  \tightlist
-  \item
-    District level vs pixel level inequality
-  \item
-    env kuznets
-  \end{itemize}
-\end{itemize}
+Pixel level estimates of the alternative poverty measures are regressed against nighttime light luminosity to assess the ability of luminosity to explain differences in economic outcomes across pixels. Regression results are reported in table \ref{tab:lights}. While luminosity alone is predictive of each of the alternative poverty measures (columns 1, 3, and 5), very little of the estimated pixel-level variation is explained by luminosity. Furthermore, the sign on the luminosity variable is the opposite of the expected sign for the case of tabooda usage and subsistence farms. This indicates that luminosity alone is a poor measure of economic development at the pixel level. In most applied research, however, pixel level luminosity is often the only outcome variable available. By including pixel-level population estimates (columns 2, 4, and 6), the explained variation in these alternative poverty measures increases considerably. Luminosity and estimated population jointly explain 66\% of the variation in tabooda usage, 65\% of the variation in population consuming two or more meals per day, and 92\% of the variation in subsistence farms. 
 
-\begin{figure}[!t]
-\centering
-\includegraphics[width=.75\textwidth]{figures/pm25.png}
-\caption{PM\textsubscript{2.5} Exposure by Per Capita Luminosity}
-\label{fig:pm25}
-\end{figure}
+
+
+
+
+
+\section{Pollution Exposure}\label{pollution-exposure}
+
+\citep{pm25}
 
 \begin{figure}[!t]
 \centering
@@ -515,7 +511,13 @@ Urbanization patterns are also evident. Nearly all of the pixels in Kampala are 
 
 
 
-\section{Pollution Exposure}\label{pollution-exposure}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=.75\textwidth]{figures/pm25.png}
+\caption{PM\textsubscript{2.5} Exposure by Per Capita Luminosity}
+\label{fig:pm25}
+\end{figure}
+
 
 \section{Conclusion}\label{conclusion}
 

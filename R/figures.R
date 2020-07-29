@@ -451,6 +451,13 @@ df_othpov <- getValues(stack(est_stack,light,id_rast)) %>%
            tm = twomeals_rast,
            subs = subsfarm_rast)
 
+ltab0 <- lm(log(tab) ~ I(log(light)),
+            data=df_othpov)
+ltm0 <- lm(log(tm) ~ I(log(light)),
+           data=df_othpov)
+lsubs0 <- lm(log(subs) ~ I(log(light)),
+            data=df_othpov)
+
 ltab <- lm(log(tab) ~ I(log(light)) + I(log(pop)),
            data=df_othpov)
 
@@ -460,10 +467,10 @@ ltm <- lm(log(tm) ~ I(log(light)) + I(log(pop)),
 lsubs <- lm(log(subs) ~ I(log(light)) + I(log(pop)),
            data=df_othpov)
 
-stargazer(ltab, ltm, lsubs,
+stargazer(ltab0, ltab, ltm0, ltm, lsubs0, lsubs,
           omit=c("Constant"),    
           title="Luminosity as a Pixel-Level Predictor of Other Census Counts", 
-          dep.var.labels=c("Tabooda", "$>$ Two Meals", "Subsistance Farms"),
+          dep.var.labels=c("Tabooda", "$\\geq$ Two Meals", "Subsistance Farms"),
           keep.stat = c("n", "rsq"),
           header=F, table.placement="!t",
           no.space=F,
