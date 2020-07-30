@@ -61,6 +61,7 @@
 %% \setcounter{secnumdepth}{-\maxdimen} % remove section numbering
 \usepackage{rotate}
 \usepackage{siunitx}
+\usepackage{xspace}
 \usepackage{mathabx}
 \usepackage{amssymb}
 \usepackage{threeparttable}
@@ -79,6 +80,7 @@
 \author{Michael Jerman}
 \date{\today}
 
+\frenchspacing
 
 \usepackage[
     backend=biber,
@@ -94,7 +96,7 @@
 \maketitle
 
 \begin{abstract}
-I propose a universal method of disaggregating count statistics. The method is able to disaggregate regional statistics such as those collected by censuses or surveys. The output of the procedure is a dasymetric map of pixel-level estimates that preserves the aggregate counts over the data collection region. I demonstrate the algorithm by disaggregating Ugandan census counts of population, tabooda (kerosene lamp) usage, people consuming two or more meals per day, and subsistence farms counted at the subcounty level (the smallest administrative unit reported in the census). Out-of-sample validation suggests that the procedure performs similarly for each statistic and out-of-sample errors are approximately mean zero throughout the distribution. When combined with nighttime light luminosity data, the disaggregated data can describe within-subcounty distributions of income and poverty. I find that this previously-unobserved within subcounty inequality accounts for 39.3\% of aggregate observed inequality. Next I show that the disaggregated census data can be combined with satellite-derived air pollution data to derive pixel level estimates of pollution exposure. I find that 22\% of aggregate inequality in air pollution exposure is caused by within-subcounty inequality in exposure. Additionally, pixel-level pollution exposure has an ``inverted-U'' relationship with per capita luminosity in the cross section, consistent with the classical formulation of the environmental Kuznets curve.
+I propose a universal method for disaggregating count statistics. The method is able to disaggregate regional statistics such as those collected by censuses or surveys. The output of the procedure is a dasymetric map of pixel-level estimates that preserves the aggregate counts over the data collection region. I demonstrate the algorithm by disaggregating Ugandan census counts of population, tabooda (kerosene lamp) usage, people consuming two or more meals per day, and subsistence farms counted at the subcounty level (the smallest administrative unit reported by the census). Out-of-sample validation suggests that the procedure performs similarly for each statistic and that out-of-sample errors are approximately mean zero throughout the distribution. When combined with nighttime light luminosity data, the disaggregated data can describe within-subcounty distributions of income and poverty. I find that this previously-unobserved within-subcounty inequality accounts for 39.3\% of aggregate observed inequality. Next I show that the disaggregated census data can be combined with satellite-derived air pollution data to estimate pixel level estimates of pollution exposure. I find that 22\% of aggregate inequality in air pollution exposure is caused by within-subcounty inequality in exposure. Additionally, pixel-level pollution exposure has an ``inverted-U'' relationship with per capita luminosity in the cross section, consistent with the classical formulation of the environmental Kuznets curve.
 \end{abstract}
 
 \hypertarget{introduction}{%
@@ -110,11 +112,11 @@ The central challenge to producing accurate disaggregated population estimates i
 
 These traditional disaggregation methods create estimates that do not necessarily sum to the aggregate population counts. \citet{schroeder2013} utilize an expectation maximization (EM) algorithm that estimates population level at each pixel, then aggregates the pixel-level estimates to create a set of population weights for the next iteration of the algorithm. The outcome of the algorithm is a set of pixel level weights that dasymetrically disaggregate the count data.
 
-The approach I propose here combines the EM-based estimation of population weights of \citet{schroeder2013} with a non-parametric statistical model of the type described by \citet{anderson2014}. Specifically, I utilize the random forest algorithm developed by \citet{breiman2001}. The flexibility of the non-parametric random forest model eliminates the need for intermediate data layers, which allows the algorithm to run on minimally-processed satellite data. The lack of purpose-built intermediate layers means that the algorithm performs equally well on any economic or demographic count data, constrained only by the spectral qualities of the statistic in question. For example, any difference in populations that can be readily observed from above by the naked eye---such as population density, poverty, or urban boundaries---should be predicted with similar accuracy by the algorithm.
+The approach I propose here combines the EM-based estimation of population weights of \citet{schroeder2013} with a non-parametric statistical model of the type described by \citet{anderson2014}. Specifically, I utilize the random forest algorithm developed by \citet{breiman2001}. The flexibility of the non-parametric random forest model eliminates the need for intermediate data layers, which allows the algorithm to run on minimally-processed satellite data. The lack intermediate layers also means that the algorithm performs similarly on any economic or demographic count data, constrained only by the spectral qualities of the statistic in question. For example, any difference in populations that can be readily observed from above by the naked eye---such as population density, poverty, or urban boundaries---should be predicted with similar accuracy by the algorithm.
 
 Satellite data has become increasingly common in economics.\footnote{See \citet{donaldson2016} for a comprehensive review of the use of satellite data in economic research} In a landmark study, \citet{henderson2012} show that satellite observed nighttime light luminosity is highly predictive of aggregate income at the national level. These findings have been used to motivate studies of everything from comparative development \citep{henderson2018, michaelopoulos2012} to the local effects of political clientelism \citep{asher2017}. But despite the well-known relationship between aggregate output and luminosity, comparatively little is known about the relationship between local economic conditions and luminosity. In one of the applications below, I show that combining nighttime light luminosity data with disaggregated population data creates pixel-level estimates of economic activity that are highly correlated with other economic outcomes. 
 
-This paper is organized as follows. Section \ref{sec:algorithm} details the dasymetric disaggregation algorithm. The algorithm is demonstrated using data from the 2014 census of Uganda. Next I provide some applications of the algorithm in the Ugandan context. In section \ref{sec:inequality} I combine nighttime light luminosity data with disaggregated population to create pixel-level estimates of per capita economic activity. This allows for the geographic dispersion of economic activity to be assessed and highlights the inadequacy of relying on data aggregated at the level of the census district to make inference on the distribution of resources. Section \ref{sec:poverty} demonstrates that the disaggregated count statistics that are ex ante correlated with poverty are highly correlated with pixel level per capita luminosity estimates. In section \ref{sec:pollution} I show that disaggregated census counts can be combined with remotely-sensed pollution data to create more accurate measures of pollution exposure than was previously available to researchers. I show that the previously unobserved within-census-district variation in pollution exposure has a substantial effect on the overall distribution of pollution exposure. Finally, I conclude with a discussion of future applications and possible ways to improve the predictive performance of the algorithm.
+This paper is organized as follows. Section \ref{sec:algorithm} details the dasymetric disaggregation algorithm. The algorithm is demonstrated using data from the 2014 census of Uganda. Next I provide some applications of the algorithm in the Ugandan context. In section \ref{sec:inequality} I combine nighttime light luminosity data with disaggregated population to create pixel-level estimates of per capita economic activity. This allows for the geographic dispersion of economic activity to be assessed and highlights the inadequacy of relying on data aggregated at the level of the census district to make inference on the distribution of resources. Section \ref{sec:poverty} demonstrates that the disaggregated count statistics that are ex ante correlated with poverty are highly correlated with pixel level per capita luminosity estimates. In section \ref{sec:pollution} I show that disaggregated census counts can be combined with remotely-sensed pollution data to create more accurate measures of pollution exposure than was previously available to researchers. I show that the previously unobserved within census district variation in pollution exposure has a substantial effect on the overall distribution of pollution exposure. Finally, I conclude with a discussion of future applications and possible ways to improve the predictive performance of the algorithm.
 
 \section{Algorithm}\label{sec:algorithm}
 
@@ -124,8 +126,8 @@ within the region. In the case of satellite data, these partitions are
 the component pixels of a geographic region. Formally, denote \(Y\) as
 the aggregate count statistic measured over some well-defined spatial
 region, such as a state, county, or census tract. The geographic region
-is composed of \(K\) pixels, indexed \(k=1,2,\dots, K\). Since the
-pixels partition the geographic space, the disaggregated contribution of
+is composed of \(K\) pixels, indexed \(k=1,2,\dots, K\). The
+pixels partition the geographic space, so the disaggregated contribution of
 each pixel \(k\) to the aggregate count \(Y\) is a fraction of the total
 count \(\lambda_k Y\), with \(\sum_{k=1}^K \lambda_k = 1\). The
 geospatial disaggregation problem can therefore be stated in terms of
@@ -133,7 +135,7 @@ estimating the pixel level dasymetric weights
 \(\lambda = (\lambda_1, \lambda_2, \dots, \lambda_K)\).
 
 The vector \(X_k\) contains remotely-sensed information about each pixel
-\(k\). The relationship between pixel weights and the remotely sensed
+\(k\). The relationship between-pixel weights and the remotely sensed
 information is modeled as
 
 \begin{align}
@@ -209,7 +211,7 @@ they will be useful for disaggregating other socioeconomic count
 variables. Furthermore, there is little ex ante justification for
 preferring specific parameterizations of \(f\). The commonly-used
 ordinary least squares, for instance, assumes a linear relationship
-between each element of \(X_ki\) and the dasymetric weights
+between each element of \(X_k\) and the dasymetric weights
 \(\lambda_k\).
 
 These problems are addressed by using a random forest to estimate
@@ -288,8 +290,7 @@ the central subcounty. In addition to avoiding the problem of
 overfitting, this process also allows for the out-of-sample performance
 of the algorithm. At each iteration, a random forest is grown on the
 surrounding subcounties, excluding the central subcounty. The estimated
-random forests are then applied \(X_k\) of the hold-out subcounty, then
-aggregated and compared to the census counts. The deviation of the
+random forests are then applied to the \(X_k\)'s of the hold-out subcounty, then aggregated and compared to the census counts. The deviation of the
 predicted counts in the hold-out subcounty to the true census counts
 should be minimal if the algorithm is accurate.
 
@@ -335,15 +336,15 @@ The bottom-right panel of figure \ref{fig:kampala} shows the resulting dasymetri
 
 The non-parametric nature of the disaggregation algorithm allows the method to be applied to any count statistic. I demonstrate this flexibility by disaggregating census counts of population, tabooda (kerosene lamp) usage, population consuming two or more meals per day, and subsistence farms. Each count is disaggregated for all observed subcounties in Uganda.
 
-Figure \ref{fig:oos} shows the out-of-sample error for each subcounty, for all observed Ugandan subcounties. The 45\textdegree dashed line represents zero prediction error. The bulk of the out-of-sample errors are clustered around the 45\textdegree line, and none of the variables indicate systematic out-of-sample error across any part of the subcounty distribution. Further, the distribution of out-of-sample errors is similar for each of the four variables, indicating that the algorithm performs similarly for each of the four count statistics. 
+Figure \ref{fig:oos} shows the out-of-sample error for each subcounty, for all observed Ugandan subcounties. The 45\textdegree\xspace  dashed line represents zero prediction error. The bulk of the out-of-sample errors are clustered around the 45\textdegree\xspace line, and none of the variables indicate systematic out-of-sample error across any part of the subcounty distribution. Further, the distribution of out-of-sample errors is similar for each of the four variables, indicating that the algorithm performs similarly for each of the four count statistics. 
 
 \section{Inequality}\label{sec:inequality}
 
 Researchers interested in the distribution of economic activity are
 highly constrained by the availability of economic data, particularly in
-the developing world. In recent years it has become common to utilize nighttime light luminosity data to estimate economic activity in data-poor environments. While the relationship between nighttime light luminosity and economic activity is well established at the national level \citep{henderson2012}, comparatively little is known about the relationship between luminosity and local economic conditions. Additionally, current methods do not distinguish between economic activity reflecting productivity and economic activity reflected population. If an increase in light activity is observed over a given region, it is generally unknown whether the increase reflects an increase in wages or simply an increase in population. In terms of welfare, changes in light activity are ambiguous.
+the developing world. In recent years it has become common to utilize nighttime light luminosity data to estimate economic activity in poor data environments. While the relationship between nighttime light luminosity and economic activity is well established at the national level \citep{henderson2012}, comparatively little is known about the relationship between luminosity and local economic conditions. Additionally, current methods do not distinguish between economic activity reflecting productivity and economic activity reflected population. If an increase in light activity is observed over a given region, it is generally unknown whether the increase reflects an increase in wages or simply an increase in population. In terms of welfare, changes in light activity are ambiguous.
 
-A common approach to addressing this problem is to aggregate luminosity data to a known geospatial unit, such as those demarcated by a census. But this aggregation procedure may mask changes in economic activity that occur within the geospatial unit. In this section I describe how the dasymetric disaggregation procedure described in the previous section can be combined with nighttime light luminosity data to create high-resolution estimates of per capita economic activity.
+A common approach to addressing this problem is to aggregate luminosity data to a known geospatial unit, such as those demarcated by a census. But this aggregation procedure may mask changes in economic activity that occur within the geospatial unit. In this section I demonstrate how the dasymetric disaggregation procedure described in the previous section can be combined with nighttime light luminosity data to create high-resolution estimates of per capita economic activity.
 
 Denote the set of \(n\) economic agents within a geographic area of
 interest as \(N=\{1,2,\dots,n\}\). The function
@@ -426,9 +427,9 @@ as the pixel resolution increases.
 \end{figure}
 
 Monthly nighttime-light activity is observed at the 500m
-resolution since 2012 by the Visible Infrared Imaging Radiometer Suite
+resolution beginning in 2012 by the Visible Infrared Imaging Radiometer Suite
 (VIIRS) onboard the Suomi National Polar-Orbiting Partnership
-spacecraft. The average luminosity for 2014 is calculated for each pixel
+spacecraft. The average luminosity for 2014 is calculated for each pixel and
 then combined with the 2014 Ugandan census population data,
 algorithmically disaggregated to the same resolution as the VIIRS data.
 The result is a 500m-resolution estimate of per-capita nighttime
@@ -441,11 +442,11 @@ light luminosity for the entire country of Uganda. The subcounty level aggregate
 Defining $L(\cdot)$ as VIIRS luminosity allows for direct calculation of the observed components of Theil's $T$ in equation \ref{eq:theilpixel}. Specifically,
 
 \begin{align*}
-\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) &= 0.2706 &\text{(within subcounty, between pixel)}\\ 
-\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) &= 0.4177 &\text{(between subcounty)}
+\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) &= 0.2706 &\text{(within-subcounty, between-pixel)}\\ 
+\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) &= 0.4177 &\text{(between-subcounty)}
 \end{align*}
 
-Of the total observed inequality, 39.3\% is caused by (previously unobserved) within subcounty inequality, while 60.7\% is due to between subcounty inequality.
+Of the total observed inequality, 39.3\% is caused by (previously unobserved) within-subcounty inequality, while 60.7\% is due to between-subcounty inequality.
 
 Visual representation of between-subcounty and within-subcounty inequality is displayed in figure \ref{fig:theil}. Panel A shows the average per capita light per subcounty, $\ln(\bar{L}(D_j))$. A large degree of inequality is apparent, primarily in the form of small, urban subcounties with high average luminosity and large, rural subcounties with low average luminosity.
 
@@ -479,7 +480,7 @@ Urbanization patterns are also evident. Nearly all of the pixels in Kampala are 
 
 Figure \ref{fig:ventiles} highlights the potential to use the disaggregated per capita luminosity estimates to characterize a large portion of the distribution of economic resources. In particular, binary identification of the poorest pixels can be used to estimate poverty rates across any geographic area.
 
-I identify the geographic distribution of poverty in Uganda by identifying the poorest 41.7\% of the population, as defined by the per capita luminosity estimates. The 41.7\% figure was chosen to correspond to the World Bank's 2016 estimate of the poverty headcount ratio for the country. The resulting distribution of the Ugandan poor is therefore approximately the combined distributions of the first two panels of figure \ref{fig:ventiles}. The resulting data can be used to estimate within-subcounty poverty rates.
+I identify the geographic distribution of poverty in Uganda by identifying the poorest 41.7\% of the population, as defined by the per capita luminosity estimates. The 41.7\% figure was chosen to correspond to the World Bank's 2016 estimate of the poverty headcount ratio for the country. The resulting distribution of the Ugandan poor is therefore approximately the combined distributions of the first two panels of figure \ref{fig:ventiles}. These data can be used to estimate within-subcounty poverty rates.
 
 \begin{figure}[!t]
 \centering
@@ -529,8 +530,8 @@ Subcounty average pollution levels for Uganda are shown in panel A of figure \re
 
 These subcounty averages do not contain information on within-subcounty differences in exposure. To assess the relative importance of within-subcounty exposure, I again turn to equation \ref{eq:theilpixel} and defining the function $L(\cdot)$ as pollution exposure. The estimated contributions to overall inequality in pollution exposure are:
 \begin{align*}
-\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) &= 0.1493 &\text{(within subcounty, between pixel)}\\ 
-\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) &= 0.5201 &\text{(between subcounty)}
+\sum_{j=1}^{|D|} \sum_{P \in P^j} \dfrac{L(P)}{L(N)} \ln\left( \dfrac{\bar{L}(P)}{\bar{L}(D_j)} \right) &= 0.1493 &\text{(within-subcounty, between-pixel)}\\ 
+\sum_{j=1}^{|D|} \dfrac{L(D_j)}{L(N)} \ln\left( \dfrac{\bar{L}(D_j)}{\bar{L}(N)} \right) &= 0.5201 &\text{(between-subcounty)}
 \end{align*}
 22\% of the observed pixel-level PM\textsubscript{2.5} exposure is due to within-subcounty variation in exposure rates across pixels.
 
